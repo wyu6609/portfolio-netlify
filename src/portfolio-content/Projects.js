@@ -69,6 +69,14 @@ const cards = [
     disabled: false,
   },
   {
+    title: "Pearl Garage",
+    description: "Track mileage, review service records, and see when my RAV4 Hybrid is due for its next visit.",
+    img: process.env.PUBLIC_URL + "/pearl-garage-laptop.webp",
+    alt: "Pearl Garage dashboard on a MacBook showing a white Toyota RAV4 Hybrid and its next service",
+    link: "https://wyu6609.github.io/pearl-garage/",
+    git: "https://github.com/wyu6609/pearl-garage",
+  },
+  {
     title: "2048",
     description: "Classic 2048, built with REACT and MATERIAL UI",
     img: "https://github.com/wyu6609/portfolio-netlify/blob/main/src/images/2048_app.png?raw=true",
