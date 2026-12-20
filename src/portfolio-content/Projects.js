@@ -32,6 +32,14 @@ const bounceAnimation = keyframes`
 
 const cards = [
   {
+    title: "Pearl Garage",
+    description: "Track mileage, review service records, and see when my RAV4 Hybrid is due for its next visit.",
+    img: process.env.PUBLIC_URL + "/pearl-garage-laptop.webp",
+    alt: "Pearl Garage dashboard on a MacBook showing a white Toyota RAV4 Hybrid and its next service",
+    link: "https://wyu6609.github.io/pearl-garage/",
+    git: "https://github.com/wyu6609/pearl-garage",
+  },
+  {
     title: "Violet Pocket PS1",
     description: "Play Crash Bandicoot or load your own PlayStation disc. Pick up where you left off with per-game autosaves.",
     img: process.env.PUBLIC_URL + "/violet-pocket-ps1-laptop.webp",
@@ -67,14 +75,6 @@ const cards = [
     link: "https://willpokedexv2.netlify.app/",
     git: "https://github.com/wyu6609/pokemonv2",
     disabled: false,
-  },
-  {
-    title: "Pearl Garage",
-    description: "Track mileage, review service records, and see when my RAV4 Hybrid is due for its next visit.",
-    img: process.env.PUBLIC_URL + "/pearl-garage-laptop.webp",
-    alt: "Pearl Garage dashboard on a MacBook showing a white Toyota RAV4 Hybrid and its next service",
-    link: "https://wyu6609.github.io/pearl-garage/",
-    git: "https://github.com/wyu6609/pearl-garage",
   },
   {
     title: "2048",
