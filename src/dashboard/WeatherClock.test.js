@@ -72,8 +72,10 @@ test("a missing forecast does not break the clock or future refreshes", async ()
   const { unmount } = renderWidget();
   await screen.findByText("Weather unavailable");
   expect(screen.getByText("11:59:59 AM")).toBeVisible();
+  expect(screen.getByText("11:59 AM")).toHaveClass("weather-clock-mobile");
   act(() => jest.advanceTimersByTime(1000));
   expect(screen.getByText("12:00:00 PM")).toBeVisible();
+  expect(screen.getByText("12:00 PM")).toHaveClass("weather-clock-mobile");
   act(() => jest.advanceTimersByTime(15 * 60 * 1000));
   await screen.findByText("41°F");
   unmount();

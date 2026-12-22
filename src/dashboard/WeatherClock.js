@@ -16,8 +16,11 @@ const conditions = {
   Clear: Sun, Clouds: Cloud, Drizzle: Rain, Rain, Snow, Thunderstorm: Storm,
 };
 
-const clock = new Intl.DateTimeFormat("en-US", {
+const fullClock = new Intl.DateTimeFormat("en-US", {
   hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true,
+});
+const mobileClock = new Intl.DateTimeFormat("en-US", {
+  hour: "2-digit", minute: "2-digit", hour12: true,
 });
 
 // Keep second-by-second updates isolated from the navigation and weather.
@@ -27,7 +30,12 @@ function LocalTime() {
     const timer = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
-  return <time dateTime={now.toISOString()}>{clock.format(now)}</time>;
+  return (
+    <time dateTime={now.toISOString()}>
+      <span className="weather-clock-full">{fullClock.format(now)}</span>
+      <span className="weather-clock-mobile">{mobileClock.format(now)}</span>
+    </time>
+  );
 }
 
 export default function WeatherClock({ btnSound, open, onToggle }) {

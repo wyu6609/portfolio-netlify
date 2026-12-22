@@ -78,13 +78,10 @@ test("site navigation keeps the clock, weather, theme and click sound across pag
 test("direct project links and keyboard menus restore focus and close on outside interaction", async () => {
   await setup("/projects/");
   expect(screen.getAllByRole("article")).toHaveLength(20);
-  const apps = screen.getByRole("button", { name: "Apps" });
-  fireEvent.click(apps);
-  const app = within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "2048" });
+  expect(screen.queryByRole("button", { name: "Apps" })).not.toBeInTheDocument();
+  const appSection = screen.getByRole("region", { name: "Apps & tools" });
+  const app = within(appSection).getByRole("link", { name: "2048" });
   expect(app).toHaveAttribute("href", "/2048");
-  fireEvent.keyDown(app, { key: "Escape" });
-  expect(apps).toHaveAttribute("aria-expanded", "false");
-  expect(apps).toHaveFocus();
   const weather = screen.getByRole("button", { name: /Weather, New York/ });
   fireEvent.click(weather);
   expect(weather).toHaveAttribute("aria-expanded", "true");
@@ -92,9 +89,21 @@ test("direct project links and keyboard menus restore focus and close on outside
   expect(weather).toHaveAttribute("aria-expanded", "false");
   fireEvent.click(screen.getByRole("button", { name: "Navigation" }));
   const menu = screen.getByRole("navigation", { name: "Mobile" });
+  fireEvent.keyDown(menu, { key: "Escape" });
+  expect(menu).not.toBeVisible();
+  expect(screen.getByRole("button", { name: "Navigation" })).toHaveFocus();
+  fireEvent.click(screen.getByRole("button", { name: "Navigation" }));
   fireEvent.click(within(menu).getByRole("link", { name: "Blog" }));
   expect(menu).not.toBeVisible();
   expect(screen.getAllByRole("article")).toHaveLength(5);
+});
+
+test("app pages provide a link back to Projects", async () => {
+  await setup("/2048");
+  const returnLink = screen.getByRole("link", { name: "Back to projects" });
+  expect(returnLink).toHaveAttribute("href", "/projects");
+  fireEvent.click(returnLink);
+  expect(await screen.findByRole("heading", { name: /Projects/ })).toBeVisible();
 });
 
 test("unknown paths and invalid saved colors recover without a blank screen", async () => {

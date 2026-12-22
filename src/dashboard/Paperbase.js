@@ -3,6 +3,7 @@ import { Link, matchPath, useLocation, useNavigationType } from "react-router-do
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import ProfileLinks from "./ProfileLinks";
+import ArrowBack from "@mui/icons-material/ArrowBackRounded";
 import Mail from "@mui/icons-material/MailOutlineRounded";
 import "./Paperbase.css";
 import { apps, routes, contact } from "./Content";
@@ -76,6 +77,11 @@ export default function Paperbase() {
           <Header active={page} btnSound={btnSound} />
           <main tabIndex={-1} ref={main} id="content"
             className={"work-width work-main" + (apps.includes(page) ? " app-content" : "")}>
+            {apps.includes(page) && (
+              <Link className="work-app-return" to="/projects">
+                <ArrowBack /> Back to projects
+              </Link>
+            )}
             <Suspense fallback={<p role="status">Loading {page?.label}…</p>}>
               <View btnSound={btnSound} />
             </Suspense>

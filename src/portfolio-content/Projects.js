@@ -10,13 +10,16 @@ import Game from "@mui/icons-material/SportsEsportsOutlined";
 import AI from "@mui/icons-material/AutoAwesomeOutlined";
 import Web from "@mui/icons-material/LanguageRounded";
 import Play from "@mui/icons-material/PlayCircleOutlineRounded";
+import Down from "@mui/icons-material/KeyboardArrowDownRounded";
+import { Link } from "react-router-dom";
 import { projects } from "./projectData";
+import { apps } from "../dashboard/Apps";
 import "./Project.css";
 
 const external = { target: "_blank", rel: "noopener noreferrer" };
 const github = "https://github.com/wyu6609";
 const categories = [
-  ["All", "All"],
+  ["All", "All", Grid],
   ["3D", "3D", Cube],
   ["Games", "Games", Game],
   ["AI", "AI", AI],
@@ -86,11 +89,17 @@ export default function Projects({ btnSound }) {
       <div className="work-tools">
         <div role="group" aria-label="Filter by category" className="work-filters">
           {categories.map(([id, label, Icon]) => (
-            <button type="button" key={id} onClick={() => { btnSound(); setCategory(id); }} aria-pressed={category === id}>
-              {Icon && <Icon />}{label}{id === "All" && <span>{projects.length}</span>}
+            <button type="button" key={id} aria-label={label}
+              onClick={() => { btnSound(); setCategory(id); }} aria-pressed={category === id}>
+              {Icon && <Icon className={id === "All" ? "work-filter-all-icon" : undefined} />}
+              <span className="work-filter-label">{label}</span>
+              {id === "All" && <span className="work-filter-count">{projects.length}</span>}
             </button>
           ))}
         </div>
+        <a className="work-app-jump" href="#work-apps" aria-label="Jump to Apps & tools">
+          Apps &amp; tools <Down />
+        </a>
         <div className="work-display">
           <div className="work-search">
             <Search />
@@ -120,6 +129,14 @@ export default function Projects({ btnSound }) {
           <button type="button" onClick={() => { setCategory("All"); clearSearch(); }}>Show all projects</button>
         </div>
       )}
+      <section id="work-apps" className="work-app-section" tabIndex={-1} aria-labelledby="work-app-title">
+        <h2 id="work-app-title">Apps &amp; tools</h2>
+        <div className="work-app-grid">
+          {apps.map(({ label, url }) => (
+            <Link className="work-app-card" key={url} to={url}>{label}</Link>
+          ))}
+        </div>
+      </section>
     </>
   );
 }

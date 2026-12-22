@@ -46,6 +46,35 @@ test("Anatomy Atlas matches the 3D project card pattern", () => {
   expect(source).toHaveAttribute("href", "https://github.com/wyu6609/anatomy-atlas");
 });
 
+test("category filters stay accessible when rendered as mobile icons", () => {
+  setup();
+  for (const name of ["All", "3D", "Games", "AI", "Web apps"]) {
+    const filter = screen.getByRole("button", { name });
+    expect(filter).toHaveAttribute("aria-label", name);
+    expect(filter.querySelector("svg")).not.toBeNull();
+  }
+});
+
+test("site apps are presented as compact name-only cards", () => {
+  setup();
+  const section = screen.getByRole("region", { name: "Apps & tools" });
+  expect(screen.getByRole("link", { name: "Jump to Apps & tools" })).toHaveAttribute("href", "#work-apps");
+  expect(section).toHaveAttribute("id", "work-apps");
+  const appLinks = within(section).getAllByRole("link");
+  expect(appLinks).toHaveLength(6);
+  [
+    ["2048", "/2048"],
+    ["Todo", "/Todo"],
+    ["Fragments", "/fragments"],
+    ["QR code generator", "/qr-code"],
+    ["Device diagnostics", "/device-diagnostics"],
+    ["Weather login", "/login"],
+  ].forEach(([name, path]) => {
+    expect(within(section).getByRole("link", { name })).toHaveAttribute("href", path);
+  });
+  expect(within(section).queryByRole("img")).not.toBeInTheDocument();
+});
+
 test("project card CTA links do not play button sounds", () => {
   const btnSound = jest.fn();
   render(

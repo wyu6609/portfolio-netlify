@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import Down from "@mui/icons-material/KeyboardArrowDownRounded";
 import Menu from "@mui/icons-material/MenuRounded";
 import Close from "@mui/icons-material/CloseRounded";
-import { pages, apps } from "./Content";
+import { pages } from "./Content";
 import WeatherClock from "./WeatherClock";
 
 export default function Header({ btnSound, active }) {
@@ -47,7 +46,6 @@ export default function Header({ btnSound, active }) {
       onClick={() => { setOpen(""); btnSound(); }}>{label}</Link>
   ));
   const pageLinks = links(pages);
-  const appLinks = links(apps);
 
   return (
     <header className="work-header">
@@ -60,11 +58,6 @@ export default function Header({ btnSound, active }) {
         </Link>
         <nav className="work-nav-links" aria-label="Main">
           {pageLinks}
-          <button type="button" className={apps.includes(active) ? "work-current" : undefined} aria-expanded={open === "apps"} aria-controls="work-apps"
-            onClick={event => toggle(event, "apps")}>Apps <Down /></button>
-          <div id="work-apps" className="work-popover" hidden={open !== "apps"}>
-            {appLinks}
-          </div>
         </nav>
         <div className="work-utilities">
           <WeatherClock btnSound={btnSound} open={open === "weather"}
@@ -75,7 +68,6 @@ export default function Header({ btnSound, active }) {
         </div>
         <nav id="work-mobile" aria-label="Mobile" className="work-popover" hidden={open !== "mobile"}>
           {pageLinks}
-          <div className="work-app-links">{appLinks}</div>
         </nav>
       </div>
     </header>

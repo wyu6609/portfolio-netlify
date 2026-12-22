@@ -13,6 +13,7 @@
   padding-right: 12px;
   margin-right: 12px;
 }
+.weather-clock-mobile { display: none; }
 
 .weather-clock .weather-toggle {
   gap: 5px;
@@ -55,6 +56,10 @@
 
 @media (max-width: 980px) {
   .weather-toggle .weather-city { display: none; }
+}
+@media (max-width: 865px) {
+  .weather-clock-full { display: none; }
+  .weather-clock-mobile { display: inline; }
 }
 @media (max-width: 520px) {
   .weather-clock { font-size: 12px; }
