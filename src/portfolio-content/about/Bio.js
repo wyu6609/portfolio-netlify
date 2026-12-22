@@ -5,7 +5,7 @@ import Server from "@mui/icons-material/DnsOutlined";
 import Code from "@mui/icons-material/CodeRounded";
 import Cloud from "@mui/icons-material/CloudQueueRounded";
 import ProfileLinks from "../../dashboard/ProfileLinks";
-import portrait from "../../images/avatar.png";
+import portrait from "../../images/avatar-will.webp";
 import "./Bio.css";
 
 const skills = [
