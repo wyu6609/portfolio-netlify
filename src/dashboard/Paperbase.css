@@ -137,8 +137,8 @@ html { scroll-padding-top: 88px; }
 .app-content { min-width: 0; }
 .app-content .MuiCard-root { border-radius: 16px; box-shadow: none; border: 1px solid var(--edge); }
 @media(min-width:681px) {
-  .work-foot { display: grid; grid-template-columns: 1fr auto 1fr; }
-  .work-foot > button { justify-self: end; }
+  .work-foot { display: grid; grid-template-columns: 1fr auto; }
+  .work-foot > div { justify-self: end; }
 }
 @media(max-height:520px) {
   .work-header { position: relative; }
@@ -172,7 +172,7 @@ html { scroll-padding-top: 88px; }
   .work-foot { flex-wrap: wrap; padding-block: 16px 24px; gap: 6px 0; }
   .work-foot nav { flex-basis: 100%; justify-content: space-between; }
   .work-foot nav:has(a:only-child) { flex-basis: auto; }
-  .work-foot:has(nav a:only-child) > div { order: 3; flex-basis: 100%; justify-content: center; }
+  .work-foot > div { margin-left: auto; }
 }
 @media(max-width:400px) {
   .work-width { width: calc(100% - 30px); }

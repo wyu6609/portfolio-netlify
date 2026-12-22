@@ -4,7 +4,6 @@ import { createTheme, ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import ProfileLinks from "./ProfileLinks";
 import Mail from "@mui/icons-material/MailOutlineRounded";
-import ArrowUp from "@mui/icons-material/ArrowUpwardRounded";
 import "./Paperbase.css";
 import { apps, routes, contact } from "./Content";
 import Color, { readTheme } from "./Color";
@@ -89,11 +88,6 @@ export default function Paperbase() {
               </Link>
             </nav>
             <Color selected={color} onChange={chooseColor} />
-            <button type="button" onClick={() => {
-              btnSound();
-              window.scrollTo(0, 0);
-              main.current.focus({ preventScroll: true });
-            }}>Back to top <ArrowUp /></button>
           </footer>
         </div>
       </WeatherProvider>

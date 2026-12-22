@@ -29,6 +29,7 @@ async function setup(url) {
 test("a first visit starts blue and both homepage profile buttons open the right profiles", async () => {
   const open = jest.spyOn(window, "open").mockImplementation(() => null);
   await setup("/");
+  expect(screen.queryByRole("button", { name: "Back to top" })).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Blue" })).toHaveAttribute("aria-pressed", "true");
   const profiles = screen.getByRole("group", { name: "Professional profiles" });
   expect(screen.getByRole("main")).toContainElement(profiles);
@@ -44,6 +45,7 @@ test("a first visit starts blue and both homepage profile buttons open the right
   }
   expect(play).toHaveBeenCalledTimes(2);
   fireEvent.click(screen.getByRole("link", { name: "View projects" }));
+  expect(screen.queryByRole("button", { name: "Back to top" })).not.toBeInTheDocument();
   const footer = screen.getByRole("contentinfo");
   expect(within(footer).getByRole("link", { name: "GitHub" })).toBeVisible();
   expect(within(footer).getByRole("link", { name: "LinkedIn" })).toBeVisible();

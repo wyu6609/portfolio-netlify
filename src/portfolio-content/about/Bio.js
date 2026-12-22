@@ -9,8 +9,16 @@ import portrait from "../../images/avatar-will.webp";
 import "./Bio.css";
 
 const skills = [
-  [Server, "Backend", "Java, Spring Boot, Node.js, SQL, LLM APIs, RAG pipelines"],
-  [Code, "Frontend", "JavaScript, React, TypeScript, Material UI, OpenAI API, streaming AI interfaces"],
+  [
+    Server,
+    "Backend",
+    "Java, Spring Boot, Node.js, SQL, LLM APIs, RAG pipelines",
+  ],
+  [
+    Code,
+    "Frontend",
+    "JavaScript, React, TypeScript, Material UI, OpenAI API, streaming AI interfaces",
+  ],
   [Cloud, "Cloud & tools", "AWS, Git, CI/CD"],
 ];
 
@@ -20,11 +28,12 @@ export default function Bio({ btnSound }) {
       <section className="bio-intro" aria-labelledby="bio-name">
         <div className="bio-copy">
           <p className="bio-role">Engineer-led, AI-assisted</p>
-          <h1 id="bio-name">William Yu<span>.</span></h1>
+          <h1 id="bio-name">
+            William Yu<span>.</span>
+          </h1>
           <p className="bio-summary">
-            I’m a backend software engineer at <strong>JPMorgan Chase</strong>,
-            building reliable services with Java and Spring Boot on AWS. I
-            create thoughtful AI-powered products, 3D simulations, and games
+            I’m a backend software engineer at <strong>JPMorgan Chase</strong>.
+            I create thoughtful AI-powered products, 3D simulations, and games
             for the web.
           </p>
           <div className="bio-actions">
@@ -34,7 +43,11 @@ export default function Bio({ btnSound }) {
             <Link to="/resume">
               <Document /> Resume
             </Link>
-            <div className="bio-profiles" role="group" aria-label="Professional profiles">
+            <div
+              className="bio-profiles"
+              role="group"
+              aria-label="Professional profiles"
+            >
               <ProfileLinks btnSound={btnSound} iconButtons />
             </div>
           </div>
@@ -46,7 +59,9 @@ export default function Bio({ btnSound }) {
       <dl className="bio-skills" aria-label="Technical skills">
         {skills.map(([Icon, category, tools]) => (
           <div key={category}>
-            <dt><Icon /> {category}</dt>
+            <dt>
+              <Icon /> {category}
+            </dt>
             <dd>{tools}</dd>
           </div>
         ))}
