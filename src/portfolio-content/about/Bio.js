@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import ArrowForward from "@mui/icons-material/ArrowForwardRounded";
 import Server from "@mui/icons-material/DnsOutlined";
@@ -22,6 +23,60 @@ const skills = [
 ];
 
 export default function Bio({ btnSound }) {
+  const portraitFrame = useRef(null);
+
+  useEffect(() => {
+    const element = portraitFrame.current;
+    if (!element || !window.matchMedia) return undefined;
+
+    const mobileMotion = window.matchMedia(
+      "(max-width: 680px) and (prefers-reduced-motion: no-preference)",
+    );
+    let frame = null;
+
+    function updatePosition() {
+      frame = null;
+      if (!mobileMotion.matches) {
+        element.style.removeProperty("--portrait-parallax-y");
+        return;
+      }
+
+      const bounds = element.getBoundingClientRect();
+      const distanceFromCenter =
+        window.innerHeight / 2 - (bounds.top + bounds.height / 2);
+      const offset = Math.max(-18, Math.min(18, distanceFromCenter * 0.04));
+      element.style.setProperty("--portrait-parallax-y", `${offset}px`);
+    }
+
+    function scheduleUpdate() {
+      if (!mobileMotion.matches || frame !== null) return;
+      frame = window.requestAnimationFrame(updatePosition);
+    }
+
+    function handleMotionChange() {
+      if (mobileMotion.matches) {
+        scheduleUpdate();
+      } else {
+        if (frame !== null) window.cancelAnimationFrame(frame);
+        frame = null;
+        element.style.removeProperty("--portrait-parallax-y");
+      }
+    }
+
+    scheduleUpdate();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    mobileMotion.addEventListener?.("change", handleMotionChange);
+
+    return () => {
+      if (frame !== null) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      mobileMotion.removeEventListener?.("change", handleMotionChange);
+      element.style.removeProperty("--portrait-parallax-y");
+    };
+  }, []);
+
   return (
     <div className="bio">
       <section className="bio-intro" aria-labelledby="bio-name">
@@ -31,9 +86,9 @@ export default function Bio({ btnSound }) {
             William Yu<span>.</span>
           </h1>
           <p className="bio-summary">
-            I’m a backend software engineer at <strong>JPMorgan Chase</strong>.
-            Outside of work, I enjoy exploring what’s possible with AI agents,
-            3D simulations, and browser-based games.
+            I'm a backend software engineer at <strong>JPMorgan Chase</strong>
+            — building practical AI agents, 3D simulations, and browser-based
+            apps.
           </p>
           <div className="bio-actions">
             <Link to="/projects">
@@ -48,7 +103,7 @@ export default function Bio({ btnSound }) {
             </div>
           </div>
         </div>
-        <div className="bio-portrait">
+        <div className="bio-portrait" ref={portraitFrame}>
           <img src={portrait} alt="William Yu" width="2400" height="2400" />
         </div>
       </section>

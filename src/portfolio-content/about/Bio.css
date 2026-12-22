@@ -158,3 +158,9 @@
   .bio-skills dt { font-size: 16px; }
   .bio-skills dd { margin-top: 4px; }
 }
+@media (max-width: 680px) and (prefers-reduced-motion: no-preference) {
+  .bio-portrait {
+    transform: translate3d(0, var(--portrait-parallax-y, 0), 0);
+    will-change: transform;
+  }
+}
