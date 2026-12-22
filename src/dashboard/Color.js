@@ -21,7 +21,6 @@ export function readTheme() {
 export default function Color({ selected, onChange }) {
   return (
     <div role="group" aria-label="Accent color">
-      <span className="theme-label">Theme</span>
       {colorPalette.map(color => (
         <button key={color.name} type="button" aria-label={color.name}
           title={color.name} aria-pressed={selected === color}

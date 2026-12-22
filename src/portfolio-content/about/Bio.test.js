@@ -4,7 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import portrait from "../../images/avatar-will.webp";
 import Bio from "./Bio";
 
-test("shows William's photo and introduction and plays one click per profile action", () => {
+test("shows William's photo and introduction without playing sounds on CTA links", () => {
   const btnSound = jest.fn();
   render(
     <MemoryRouter>
@@ -19,7 +19,6 @@ test("shows William's photo and introduction and plays one click per profile act
   expect(projects).toHaveAttribute("href", "/projects");
   expect(resume).toHaveAttribute("href", "/resume");
   fireEvent.click(projects);
-  expect(btnSound).toHaveBeenCalledTimes(1);
   fireEvent.click(resume);
-  expect(btnSound).toHaveBeenCalledTimes(2);
+  expect(btnSound).not.toHaveBeenCalled();
 });

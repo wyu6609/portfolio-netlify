@@ -46,6 +46,18 @@ test("Anatomy Atlas matches the 3D project card pattern", () => {
   expect(source).toHaveAttribute("href", "https://github.com/wyu6609/anatomy-atlas");
 });
 
+test("project card CTA links do not play button sounds", () => {
+  const btnSound = jest.fn();
+  render(
+    <MemoryRouter initialEntries={["/projects"]}>
+      <Projects btnSound={btnSound} />
+    </MemoryRouter>
+  );
+
+  fireEvent.click(screen.getByRole("link", { name: "Open Anatomy Atlas" }));
+  expect(btnSound).not.toHaveBeenCalled();
+});
+
 test("search, categories and layout work together and the empty state resets the filters", () => {
   setup();
   const click = name => fireEvent.click(screen.getByRole("button", { name }));

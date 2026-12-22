@@ -23,7 +23,7 @@ const categories = [
   ["Web", "Web apps", Web],
 ];
 
-function Project({ project, priority, btnSound }) {
+function Project({ project, priority }) {
   const { title, link, git, demo, offline, img, alt, description, tone } = project;
   return (
     <article className="work-tile">
@@ -38,15 +38,15 @@ function Project({ project, priority, btnSound }) {
           {offline ? (
             <span className="work-offline">Demo offline</span>
           ) : (
-            <a className="work-demo" {...external} onClick={btnSound} href={link} aria-label={"Open " + title}>
+            <a className="work-demo" {...external} href={link} aria-label={"Open " + title}>
               Live demo <ArrowOutward />
             </a>
           )}
-          <a className="work-source" {...external} onClick={btnSound} href={git} aria-label={title + " on GitHub"}>
+          <a className="work-source" {...external} href={git} aria-label={title + " on GitHub"}>
             <GitHub /> GitHub
           </a>
           {demo && (
-            <a {...external} onClick={btnSound} href={demo} aria-label={"Watch " + title + " video"}>
+            <a {...external} href={demo} aria-label={"Watch " + title + " video"}>
               <Play /> Video
             </a>
           )}
@@ -81,7 +81,7 @@ export default function Projects({ btnSound }) {
     <>
       <div className="work-intro">
         <h1>Projects<span>.</span></h1>
-        <a {...external} onClick={btnSound} href={github + "?tab=repositories"}>All repositories <ArrowOutward /></a>
+        <a {...external} href={github + "?tab=repositories"}>All repositories <ArrowOutward /></a>
       </div>
       <div className="work-tools">
         <div role="group" aria-label="Filter by category" className="work-filters">
@@ -110,7 +110,7 @@ export default function Projects({ btnSound }) {
       {results.length ? (
         <div className={"work-results is-" + layout}>
           {results.map((project, index) => (
-            <Project btnSound={btnSound} key={project.git} project={project} priority={index < 3} />
+            <Project key={project.git} project={project} priority={index < 3} />
           ))}
         </div>
       ) : (

@@ -123,7 +123,6 @@
 .work-foot { padding-block: 25px 34px; border-top: 1px solid var(--edge); }
 .work-foot > button { font-size: 14px; font-weight: 560; min-height: 44px; }
 .work-foot div button { width: 35px; height: 42px; }
-.work-foot .theme-label { margin-right: 8px; color: var(--muted); font-size: 13px; font-weight: 560; }
 .work-foot div button::before { content: ""; width: 16px; height: 16px; background: var(--swatch); border-radius: 50%; }
 .work-foot button[aria-pressed="true"]::before { outline: solid 1.5px var(--swatch); outline-offset: 3px; }
 
@@ -180,13 +179,11 @@ html { scroll-padding-top: 88px; }
   .work-intro h1 { font-size: 39px; }
   .work-utilities { gap: 4px; }
   .work-foot div button { width: 30px; }
-  .work-foot .theme-label { margin-right: 3px; }
   .work-foot nav { gap: 10px; }
   .work-foot a { font-size: 13px; gap: 5px; }
 }
 @media(max-width:350px) {
   .work-brand span { display: none; }
-  .work-foot:has(nav a + a) .theme-label { display: none; }
 }
 @media(prefers-reduced-motion:reduce) {
   .work-page *, .work-page *::before { transition: none; }

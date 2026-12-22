@@ -47,6 +47,9 @@ test("a first visit starts blue and both homepage profile buttons open the right
   const footer = screen.getByRole("contentinfo");
   expect(within(footer).getByRole("link", { name: "GitHub" })).toBeVisible();
   expect(within(footer).getByRole("link", { name: "LinkedIn" })).toBeVisible();
+  const accentColors = within(footer).getByRole("group", { name: "Accent color" });
+  expect(accentColors).toBeVisible();
+  expect(within(accentColors).queryByText("Theme")).not.toBeInTheDocument();
 });
 
 test("site navigation keeps the clock, weather, theme and click sound across pages", async () => {
@@ -55,13 +58,13 @@ test("site navigation keeps the clock, weather, theme and click sound across pag
   expect(screen.getByRole("button", { name: "Pink" })).toHaveAttribute("aria-pressed", "true");
   const header = screen.getByRole("banner");
   fireEvent.click(screen.getByRole("link", { name: "View projects" }));
-  expect(screen.getAllByRole("article")).toHaveLength(19);
+  expect(screen.getAllByRole("article")).toHaveLength(20);
   expect(screen.getByRole("main")).toHaveFocus();
   expect(screen.getByRole("banner")).toBe(header);
   expect(global.fetch).toHaveBeenCalledTimes(1);
-  expect(play.mock.instances[0].src).toMatch(/\/sounds\/buttonclick.mp3$/);
+  expect(play).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Purple" }));
-  expect(play.mock.instances[1].src).toMatch(/\/sounds\/water_drop.mp3$/);
+  expect(play.mock.instances[0].src).toMatch(/\/sounds\/water_drop.mp3$/);
   expect(localStorage.getItem("MAIN_COLOR")).toBe(JSON.stringify("#5048e5"));
   expect(localStorage.getItem("SECONDARY_COLOR")).toBe(JSON.stringify("#a7a3f1"));
   fireEvent.click(screen.getByRole("link", { name: "Contact" }));
@@ -72,7 +75,7 @@ test("site navigation keeps the clock, weather, theme and click sound across pag
 
 test("direct project links and keyboard menus restore focus and close on outside interaction", async () => {
   await setup("/projects/");
-  expect(screen.getAllByRole("article")).toHaveLength(19);
+  expect(screen.getAllByRole("article")).toHaveLength(20);
   const apps = screen.getByRole("button", { name: "Apps" });
   fireEvent.click(apps);
   const app = within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "2048" });

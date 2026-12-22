@@ -27,10 +27,10 @@ export default function Bio({ btnSound }) {
             I make 3D simulations and games for the web.
           </p>
           <div className="bio-actions">
-            <Link to="/projects" onClick={btnSound}>
+            <Link to="/projects">
               View projects <ArrowForward />
             </Link>
-            <Link to="/resume" onClick={btnSound}>
+            <Link to="/resume">
               <Document /> Resume
             </Link>
             <div className="bio-profiles" role="group" aria-label="Professional profiles">
