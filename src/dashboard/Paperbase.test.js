@@ -79,7 +79,7 @@ test("direct project links and keyboard menus restore focus and close on outside
   await setup("/projects/");
   expect(screen.getAllByRole("article")).toHaveLength(20);
   expect(screen.queryByRole("button", { name: "Apps" })).not.toBeInTheDocument();
-  const appSection = screen.getByRole("region", { name: "Apps & tools" });
+  const appSection = screen.getByRole("region", { name: "Web apps" });
   const app = within(appSection).getByRole("link", { name: "2048" });
   expect(app).toHaveAttribute("href", "/2048");
   const weather = screen.getByRole("button", { name: /Weather, New York/ });

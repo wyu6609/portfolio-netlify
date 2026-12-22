@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import Download from "@mui/icons-material/DownloadRounded";
 import ArrowOut from "@mui/icons-material/ArrowOutwardRounded";
 import ArrowForward from "@mui/icons-material/ArrowForwardRounded";
 import resumePDF from "./Resume.pdf";
 import "./Resume.css";
+
+const ResumePDFPreview = lazy(() => import("./ResumePDFPreview"));
 
 const resumeLink =
   "https://docs.google.com/document/d/1yT5g5qLfffm5N2rtVY4ryuQgEpu9_L9wLoU5pW948E8/edit?usp=sharing";
@@ -92,12 +94,9 @@ export default function Resume({ btnSound }) {
         </div>
       </div>
       {showPDF ? (
-        <object className="resume-pdf" aria-label="William Yu resume" type="application/pdf"
-          data={resumePDF + "#toolbar=0&navpanes=0&zoom=page-width"}>
-          <a href={resumePDF} target="_blank" rel="noopener noreferrer" onClick={btnSound}>
-            Open PDF in a new tab <ArrowOut />
-          </a>
-        </object>
+        <Suspense fallback={<div className="resume-pdf-loading" role="status">Loading PDF preview…</div>}>
+          <ResumePDFPreview />
+        </Suspense>
       ) : <ResumeOverview btnSound={btnSound} />}
     </>
   );

@@ -61,16 +61,11 @@
 .resume-layout .resume-work { color: var(--active); min-height: 44px; font-weight: 620; }
 .resume-layout .resume-work:hover { text-decoration: underline; text-underline-offset: 4px; }
 .resume-details section + section { margin-top: 32px; }
-.resume-pdf {
-  display: block;
-  width: min(100%, 940px);
-  height: min(126vw, 1230px);
-  margin-inline: auto;
-  border: 1px solid var(--edge);
-  border-radius: 12px;
-  overflow: hidden;
+.resume-pdf-loading {
+  min-height: 200px;
+  padding: 24px;
+  color: var(--muted);
 }
-.resume-pdf a { color: var(--active); padding: 24px; }
 
 @media(max-width:800px) {
   .resume-layout { grid-template-columns: 1fr; gap: 28px; }

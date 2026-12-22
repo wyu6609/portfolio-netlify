@@ -1,0 +1,13 @@
+.resume-pdf-viewer {
+  width: min(100%, 940px);
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.resume-pdf-page { display: flex; justify-content: center; }
+.resume-pdf-page canvas { display: block; max-width: 100%; height: auto; }
+.resume-pdf-status { min-height: 200px; padding: 24px; color: var(--muted); }
+.resume-pdf-status a { color: var(--active); text-decoration: underline; text-underline-offset: 3px; }

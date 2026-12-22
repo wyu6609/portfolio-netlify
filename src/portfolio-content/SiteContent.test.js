@@ -13,10 +13,14 @@ import Contact from "./Contact";
 import Resume from "./Resume";
 
 jest.mock("@emailjs/browser", () => ({ sendForm: jest.fn() }));
+jest.mock("./ResumePDFPreview", () => ({
+  __esModule: true,
+  default: () => <div data-testid="resume-pdf-preview" />,
+}));
 
 afterEach(() => jest.restoreAllMocks());
 
-test("resume keeps both file links and can switch between readable text and PDF", () => {
+test("resume keeps both file links and can switch between readable text and PDF", async () => {
   const sound = jest.fn();
   render(<MemoryRouter><Resume btnSound={sound} /></MemoryRouter>);
   expect(screen.getByText("Software Engineer II")).toBeInTheDocument();
@@ -24,9 +28,7 @@ test("resume keeps both file links and can switch between readable text and PDF"
   const pdf = screen.getByText("Download PDF");
   expect(pdf).toHaveAttribute("download", "William-Yu-Resume.pdf");
   fireEvent.click(screen.getByText("Preview PDF"));
-  const preview = screen.getByLabelText("William Yu resume");
-  expect(preview.getAttribute("data")).toContain(pdf.getAttribute("href"));
-  expect(preview.getAttribute("data")).toContain("zoom=page-width");
+  expect(await screen.findByTestId("resume-pdf-preview")).toBeInTheDocument();
   expect(screen.getByText("Google Docs").getAttribute("href")).toMatch(/^https:\/\/docs\.google\.com\//);
   fireEvent.click(screen.getByText("View summary"));
   expect(screen.getByText("Software Engineer II")).toBeInTheDocument();

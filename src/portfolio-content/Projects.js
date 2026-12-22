@@ -116,23 +116,27 @@ export default function Projects({ btnSound }) {
             aria-label={"Filter by category, current: " + selectedCategory}
             aria-expanded={filterOpen} aria-controls="project-filter-options"
             onClick={() => setFilterOpen(open => !open)}>
-            <FilterList /> Filter: {selectedCategory} <Down />
+            <FilterList /> <span className="work-filter-prefix">Filter: </span>
+            {selectedCategory} <Down className="work-filter-chevron" />
           </button>
           <div id="project-filter-options" className="work-filter-options"
-            role="group" aria-label="Filter by category" hidden={!filterOpen}>
-            {categories.map(([id, label, Icon]) => (
-              <button type="button" key={id} aria-label={label} aria-pressed={category === id}
-                onClick={() => { btnSound(); setCategory(id); setFilterOpen(false); }}>
-                {Icon && <Icon />}
-                <span>{label}</span>
-                {id === "All" && <span className="work-filter-count">{projects.length}</span>}
-              </button>
-            ))}
+            hidden={!filterOpen}>
+            <div className="work-filter-categories" role="group" aria-label="Filter by category">
+              {categories.map(([id, label, Icon]) => (
+                <button type="button" key={id} aria-label={label} aria-pressed={category === id}
+                  onClick={() => { btnSound(); setCategory(id); setFilterOpen(false); }}>
+                  {Icon && <Icon />}
+                  <span>{label}</span>
+                  {id === "All" && <span className="work-filter-count">{projects.length}</span>}
+                </button>
+              ))}
+            </div>
+            <a className="work-filter-app-jump" href="#work-apps" aria-label="Jump to Web apps"
+              onClick={() => setFilterOpen(false)}>
+              Jump to Web apps
+            </a>
           </div>
         </div>
-        <a className="work-app-jump" href="#work-apps" aria-label="Jump to Apps & tools">
-          Apps &amp; tools <Down />
-        </a>
         <div className="work-display">
           <div className="work-search">
             <Search />
@@ -163,7 +167,7 @@ export default function Projects({ btnSound }) {
         </div>
       )}
       <section id="work-apps" className="work-app-section" tabIndex={-1} aria-labelledby="work-app-title">
-        <h2 id="work-app-title">Apps &amp; tools</h2>
+        <h2 id="work-app-title">Web apps</h2>
         <div className="work-app-grid">
           {apps.map(({ label, url }) => (
             <Link className="work-app-card" key={url} to={url}>{label}</Link>

@@ -30,7 +30,8 @@
   background: #fff;
   box-shadow: 0 10px 38px #13223e1a;
 }
-.work-filter-options button {
+.work-filter-categories { display: grid; gap: 4px; }
+.work-filter-categories button {
   width: 100%;
   min-height: 40px;
   justify-content: flex-start;
@@ -41,36 +42,36 @@
   font-size: 14px;
   font-weight: 540;
 }
-.work-filter-options button:hover { background: #f1f5fb; }
-.work-filter-options button[aria-pressed="true"] {
+.work-filter-categories button:hover { background: #f1f5fb; }
+.work-filter-categories button[aria-pressed="true"] {
   color: var(--active);
   background: color-mix(in srgb, var(--accent) 10%, white);
 }
-.work-filter-options .MuiSvgIcon-root { font-size: 18px; }
+.work-filter-categories .MuiSvgIcon-root { font-size: 18px; }
 .work-filter-count {
   margin-left: auto;
   font-size: 12px;
   opacity: .8;
   font-variant-numeric: tabular-nums;
 }
-.work-filter-options button[aria-pressed="true"]:hover {
+.work-filter-categories button[aria-pressed="true"]:hover {
   color: white;
   background: var(--ink);
   border-color: var(--ink);
 }
-.work-app-jump {
+.work-filter-app-jump {
   min-height: 40px;
-  padding-inline: 14px;
-  border: 1px solid #dce1e9;
-  border-radius: 100px;
-  background: #fff;
-  color: #414b60;
+  justify-content: flex-start;
+  margin-top: 5px;
+  padding: 8px 10px 0;
+  border-top: 1px solid var(--edge);
+  border-radius: 0;
+  color: var(--active);
   font-size: 14px;
-  font-weight: 550;
-  white-space: nowrap;
+  font-weight: 580;
 }
-.work-app-jump:hover { border-color: #98a6ba; color: var(--active); }
-.work-app-jump .MuiSvgIcon-root { font-size: 18px; }
+.work-filter-app-jump:hover { text-decoration: underline; text-underline-offset: 3px; }
+.work-filter-app-jump .MuiSvgIcon-root { font-size: 18px; }
 .work-display { gap: 12px; }
 .work-search, .work-layout { background: white; height: 42px; border: 1px solid #dae0e9; border-radius: 10px; }
 .work-search { gap: 8px; padding: 0 8px 0 13px; width: clamp(210px, 19vw, 268px); color: #657286; }
@@ -191,15 +192,17 @@
   .is-list .work-image { flex-basis: 33%; }
 }
 @media(max-width:865px) {
-  .work-tools { margin: 25px 0 22px; flex-wrap: wrap; gap: 13px; }
-  .work-filter-menu { width: 100%; }
-  .work-display { width: 100%; }
-  .work-search { flex: 1; }
+  .work-tools { margin: 25px 0 22px; flex-wrap: nowrap; gap: 8px; }
+  .work-filter-menu { width: auto; flex: 0 0 auto; }
+  .work-filter-trigger { gap: 6px; padding-inline: 10px; }
+  .work-filter-prefix, .work-filter-trigger .work-filter-chevron { display: none; }
+  .work-display { width: auto; flex: 1; min-width: 0; gap: 6px; }
+  .work-search { width: auto; min-width: 0; flex: 1; }
+  .work-layout { flex: 0 0 auto; }
   .work-results { gap: 20px 17px; }
 }
 @media(max-width:680px) {
   .work-tools { margin: 19px 0 20px; }
-  .work-app-jump { min-height: 40px; padding-inline: 12px; font-size: 13px; }
   .work-app-section { margin-top: 46px; padding-top: 24px; }
   .work-app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .work-app-card { min-height: 54px; padding-inline: 14px; }

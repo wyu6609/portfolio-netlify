@@ -65,8 +65,9 @@ test("category filters open as a menu and apply the selected category", () => {
 
 test("site apps are presented as compact name-only cards", () => {
   setup();
-  const section = screen.getByRole("region", { name: "Apps & tools" });
-  expect(screen.getByRole("link", { name: "Jump to Apps & tools" })).toHaveAttribute("href", "#work-apps");
+  const section = screen.getByRole("region", { name: "Web apps" });
+  fireEvent.click(screen.getByRole("button", { name: "Filter by category, current: All" }));
+  expect(screen.getByRole("link", { name: "Jump to Web apps" })).toHaveAttribute("href", "#work-apps");
   expect(section).toHaveAttribute("id", "work-apps");
   const appLinks = within(section).getAllByRole("link");
   expect(appLinks).toHaveLength(6);
