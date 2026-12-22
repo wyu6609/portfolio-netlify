@@ -15,19 +15,35 @@ function setup() {
 test("preserves all projects, featured destinations and independent source links", () => {
   setup();
   const cards = screen.getAllByRole("article");
-  expect(cards).toHaveLength(19);
-  ["gunsmith", "pearl-garage"].forEach((slug, i) => {
-    const [live, source] = within(cards[i]).getAllByRole("link");
+  expect(cards).toHaveLength(20);
+  [["Gunsmith", "gunsmith"], ["Pearl Garage", "pearl-garage"]].forEach(([title, slug]) => {
+    const card = screen.getByRole("heading", { name: title }).closest("article");
+    const [live, source] = within(card).getAllByRole("link");
     expect(live).toHaveAttribute("href", "https://wyu6609.github.io/" + slug + "/");
     expect(source).toHaveAttribute("href", "https://github.com/wyu6609/" + slug);
   });
   expect(screen.getAllByText("Demo offline")).toHaveLength(4);
-  expect(screen.getAllByText("Live demo")).toHaveLength(15);
-  expect(screen.getAllByText("GitHub")).toHaveLength(19);
+  expect(screen.getAllByText("Live demo")).toHaveLength(16);
+  expect(screen.getAllByText("GitHub")).toHaveLength(20);
   const archived = screen.getByRole("heading", { name: "Dream." }).closest("article");
   expect(within(archived).getByText("Video")).toHaveAttribute("href", "https://youtu.be/bSJZU5kbhbM");
   expect(within(archived).getByText("GitHub")).toHaveAttribute("href", "https://github.com/wyu6609/Dream.");
   expect(within(archived).queryByText("Live demo")).not.toBeInTheDocument();
+});
+
+test("Anatomy Atlas matches the 3D project card pattern", () => {
+  setup();
+  const card = screen.getByRole("heading", { name: "Anatomy Atlas" }).closest("article");
+  const [live, source] = within(card).getAllByRole("link");
+  const image = within(card).getByRole("img", { name: /Anatomy Atlas/ });
+
+  expect(screen.getAllByRole("article")[0]).toBe(card);
+  expect(within(card).getByText("Explore interactive 3D human anatomy, separate cutaway layers, filter body systems, and replay motion studies.")).toBeInTheDocument();
+  expect(image.getAttribute("src")).toContain("/anatomy.jpeg");
+  expect(image).toHaveAttribute("width", "960");
+  expect(image).toHaveAttribute("height", "540");
+  expect(live).toHaveAttribute("href", "https://wyu6609.github.io/anatomy-atlas/");
+  expect(source).toHaveAttribute("href", "https://github.com/wyu6609/anatomy-atlas");
 });
 
 test("search, categories and layout work together and the empty state resets the filters", () => {
@@ -35,7 +51,7 @@ test("search, categories and layout work together and the empty state resets the
   const click = name => fireEvent.click(screen.getByRole("button", { name }));
   const input = screen.getByRole("searchbox");
   click("3D");
-  expect(screen.getAllByRole("article")).toHaveLength(2);
+  expect(screen.getAllByRole("article")).toHaveLength(3);
   fireEvent.change(input, { target: { value: "Rav4" } });
   click("List view");
   expect(screen.getByRole("button", { name: "List view" })).toHaveAttribute("aria-pressed", "true");
@@ -46,7 +62,7 @@ test("search, categories and layout work together and the empty state resets the
   click("Show all projects");
   expect(input).toHaveFocus();
   expect(input).toHaveValue("");
-  expect(screen.getAllByRole("article")).toHaveLength(19);
+  expect(screen.getAllByRole("article")).toHaveLength(20);
   fireEvent.change(input, { target: { value: "pokedex" } });
   expect(screen.getAllByRole("article")).toHaveLength(2);
 });

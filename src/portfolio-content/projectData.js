@@ -1,5 +1,15 @@
 export const projects = [
   {
+    title: "Anatomy Atlas",
+    category: "3D",
+    tone: "sand",
+    description: "Explore interactive 3D human anatomy, separate cutaway layers, filter body systems, and replay motion studies.",
+    img: process.env.PUBLIC_URL + "/anatomy.jpeg",
+    alt: "Anatomy Atlas on a laptop showing separated body systems and cutaway layers",
+    link: "https://wyu6609.github.io/anatomy-atlas/",
+    git: "https://github.com/wyu6609/anatomy-atlas",
+  },
+  {
     title: "Gunsmith",
     category: "3D",
     tone: "sand",

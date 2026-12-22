@@ -74,6 +74,12 @@
   mix-blend-mode: multiply;
   transition: transform .32s cubic-bezier(.2,.62,.3,1);
 }
+.work-image img[src$="anatomy.jpeg"] {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: normal;
+}
 .work-body { display: flex; flex-direction: column; flex: 1; padding: 22px 23px 14px; }
 .work-body h2 { font-weight: 685; font-size: clamp(21px, 1.7vw, 24px); letter-spacing: -.045em; line-height: 1.25; }
 .work-body p { color: var(--muted); font-size: 14px; line-height: 1.58; font-weight: 430; letter-spacing: -.009em; margin-block: 9px 18px; }
