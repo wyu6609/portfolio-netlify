@@ -31,6 +31,9 @@ test("a first visit starts blue and both homepage profile buttons open the right
   await setup("/");
   expect(screen.queryByRole("button", { name: "Back to top" })).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Blue" })).toHaveAttribute("aria-pressed", "true");
+  const brand = screen.getByRole("link", { name: "William Yu" });
+  expect(brand).toHaveAttribute("href", "/");
+  expect(brand).not.toHaveTextContent("William Yu");
   const profiles = screen.getByRole("group", { name: "Professional profiles" });
   expect(screen.getByRole("main")).toContainElement(profiles);
   for (const [name, href] of [

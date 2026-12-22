@@ -55,7 +55,6 @@ export default function Header({ btnSound, active, selectedColor, onColorChange 
           <svg viewBox="0 0 48 32" width="45" height="30" aria-hidden="true">
             <path fill="currentColor" d="M0 3h7l5.4 18L18 3h6.3l5.5 18 2-6L25 3h7.4l3.7 7L41 3h7L37.6 18l-4 11h-7.3L21 12.3 15.8 29H8z"/>
           </svg>
-          <span>William Yu</span>
         </Link>
         <nav className="work-nav-links" aria-label="Main">
           {pageLinks}
