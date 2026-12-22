@@ -42,7 +42,8 @@
 
 .bio-actions {
   display: flex;
-  gap: 12px;
+  align-items: center;
+  gap: 16px;
   margin-top: 32px;
   flex-wrap: wrap;
 }
@@ -67,7 +68,13 @@
   background: color-mix(in srgb, var(--accent) 55%, var(--ink));
 }
 
-.bio-profiles { display: flex; align-items: center; gap: 12px; }
+.bio-profiles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 16px;
+  border-left: 1px solid var(--edge);
+}
 .bio-profiles .profile-button {
   width: 48px;
   height: 48px;
@@ -88,7 +95,7 @@
   .bio-profiles .profile-button:active { transform: scale(.96); }
 }
 @media(max-width:900px) {
-  .bio-profiles { flex-basis: 100%; }
+  .bio-profiles { flex-basis: 100%; padding-left: 0; border-left: 0; }
 }
 
 .bio-portrait {
@@ -144,8 +151,8 @@
   .bio-copy h1 { font-size: clamp(42px, 12vw, 64px); }
   .bio-copy .bio-role { margin-bottom: 5px; }
   .bio-copy .bio-summary { max-width: 43ch; margin-inline: auto; line-height: 1.55; }
-  .bio-actions { justify-content: center; gap: 9px; }
-  .bio-profiles { justify-content: center; margin-top: 5px; }
+  .bio-actions { justify-content: center; gap: 12px; }
+  .bio-profiles { justify-content: center; margin-top: 0; }
   .bio .bio-actions a { min-height: 45px; font-size: 14px; padding-inline: 15px; gap: 6px; }
   .bio-skills { grid-template-columns: 1fr; gap: 21px; padding-top: 26px; margin-top: 32px; }
   .bio-skills dt { font-size: 16px; }

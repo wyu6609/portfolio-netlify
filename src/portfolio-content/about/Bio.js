@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import ArrowForward from "@mui/icons-material/ArrowForwardRounded";
-import Document from "@mui/icons-material/DescriptionOutlined";
 import Server from "@mui/icons-material/DnsOutlined";
 import Code from "@mui/icons-material/CodeRounded";
 import Cloud from "@mui/icons-material/CloudQueueRounded";
@@ -39,9 +38,6 @@ export default function Bio({ btnSound }) {
           <div className="bio-actions">
             <Link to="/projects">
               View projects <ArrowForward />
-            </Link>
-            <Link to="/resume">
-              <Document /> Resume
             </Link>
             <div
               className="bio-profiles"

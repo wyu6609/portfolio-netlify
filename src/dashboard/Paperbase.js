@@ -7,7 +7,7 @@ import ArrowBack from "@mui/icons-material/ArrowBackRounded";
 import Mail from "@mui/icons-material/MailOutlineRounded";
 import "./Paperbase.css";
 import { apps, routes, contact } from "./Content";
-import Color, { readTheme } from "./Color";
+import { readTheme } from "./Color";
 import Header from "./Header";
 import { WeatherProvider } from "./Weather";
 import NotFound from "../portfolio-content/Error";
@@ -74,7 +74,7 @@ export default function Paperbase() {
       <WeatherProvider>
         <div className="work-page" style={{ "--accent": color.mainColor, "--active": color.ink }}>
           <a className="work-skip" href="#content">Skip to content</a>
-          <Header active={page} btnSound={btnSound} />
+          <Header active={page} btnSound={btnSound} selectedColor={color} onColorChange={chooseColor} />
           <main tabIndex={-1} ref={main} id="content"
             className={"work-width work-main" + (apps.includes(page) ? " app-content" : "")}>
             {apps.includes(page) && (
@@ -93,7 +93,6 @@ export default function Paperbase() {
                 <Mail /> {contact.label}
               </Link>
             </nav>
-            <Color selected={color} onChange={chooseColor} />
           </footer>
         </div>
       </WeatherProvider>

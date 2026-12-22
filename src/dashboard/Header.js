@@ -3,9 +3,10 @@ import { Link } from "react-router-dom";
 import Menu from "@mui/icons-material/MenuRounded";
 import Close from "@mui/icons-material/CloseRounded";
 import { pages } from "./Content";
+import Color from "./Color";
 import WeatherClock from "./WeatherClock";
 
-export default function Header({ btnSound, active }) {
+export default function Header({ btnSound, active, selectedColor, onColorChange }) {
   const [open, setOpen] = useState("");
   const trigger = useRef(null);
   useEffect(() => { setOpen(""); }, [active]);
@@ -59,6 +60,9 @@ export default function Header({ btnSound, active }) {
         <nav className="work-nav-links" aria-label="Main">
           {pageLinks}
         </nav>
+        <div className="work-header-color">
+          <Color selected={selectedColor} onChange={onColorChange} />
+        </div>
         <div className="work-utilities">
           <WeatherClock btnSound={btnSound} open={open === "weather"}
             onToggle={event => toggle(event, "weather")} />
@@ -68,6 +72,9 @@ export default function Header({ btnSound, active }) {
         </div>
         <nav id="work-mobile" aria-label="Mobile" className="work-popover" hidden={open !== "mobile"}>
           {pageLinks}
+          <div className="work-mobile-menu-color">
+            <Color selected={selectedColor} onChange={onColorChange} />
+          </div>
         </nav>
       </div>
     </header>

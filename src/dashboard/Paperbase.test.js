@@ -49,8 +49,10 @@ test("a first visit starts blue and both homepage profile buttons open the right
   const footer = screen.getByRole("contentinfo");
   expect(within(footer).getByRole("link", { name: "GitHub" })).toBeVisible();
   expect(within(footer).getByRole("link", { name: "LinkedIn" })).toBeVisible();
-  const accentColors = within(footer).getByRole("group", { name: "Accent color" });
+  const accentColors = within(screen.getByRole("banner")).getByRole("group", { name: "Accent color" });
   expect(accentColors).toBeVisible();
+  expect(within(screen.getByRole("banner")).queryByText("Accent")).not.toBeInTheDocument();
+  expect(within(footer).queryByRole("group", { name: "Accent color" })).not.toBeInTheDocument();
   expect(within(accentColors).queryByText("Theme")).not.toBeInTheDocument();
 });
 
@@ -89,6 +91,9 @@ test("direct project links and keyboard menus restore focus and close on outside
   expect(weather).toHaveAttribute("aria-expanded", "false");
   fireEvent.click(screen.getByRole("button", { name: "Navigation" }));
   const menu = screen.getByRole("navigation", { name: "Mobile" });
+  const mobileColors = within(menu).getByRole("group", { name: "Accent color" });
+  expect(menu.lastElementChild).toContainElement(mobileColors);
+  expect(within(menu).queryByText("Accent color")).not.toBeInTheDocument();
   fireEvent.keyDown(menu, { key: "Escape" });
   expect(menu).not.toBeVisible();
   expect(screen.getByRole("button", { name: "Navigation" })).toHaveFocus();

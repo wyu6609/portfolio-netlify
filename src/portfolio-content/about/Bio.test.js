@@ -18,10 +18,8 @@ test("shows William's photo and introduction without playing sounds on CTA links
   expect(screen.getByText(/LLM APIs, RAG pipelines/)).toBeVisible();
   expect(screen.getByText(/OpenAI API, streaming AI interfaces/)).toBeVisible();
   const projects = screen.getByRole("link", { name: "View projects" });
-  const resume = screen.getByRole("link", { name: "Resume" });
   expect(projects).toHaveAttribute("href", "/projects");
-  expect(resume).toHaveAttribute("href", "/resume");
+  expect(screen.queryByRole("link", { name: "Resume" })).not.toBeInTheDocument();
   fireEvent.click(projects);
-  fireEvent.click(resume);
   expect(btnSound).not.toHaveBeenCalled();
 });
