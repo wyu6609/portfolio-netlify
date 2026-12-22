@@ -32,6 +32,14 @@ const bounceAnimation = keyframes`
 
 const cards = [
   {
+    title: "Gunsmith",
+    description: "Explore 14 interactive 3D models, inspect individual parts in exploded views, and replay X-ray animations.",
+    img: process.env.PUBLIC_URL + "/gunsmith-laptop.webp",
+    alt: "Gunsmith on a MacBook showing a labeled 3D model of an AK-47",
+    link: "https://wyu6609.github.io/gunsmith/",
+    git: "https://github.com/wyu6609/gunsmith",
+  },
+  {
     title: "Pearl Garage",
     description: "Track mileage, review service records, and see when my RAV4 Hybrid is due for its next visit.",
     img: process.env.PUBLIC_URL + "/pearl-garage-laptop.webp",
