@@ -26,14 +26,14 @@ export default function Bio({ btnSound }) {
     <div className="bio">
       <section className="bio-intro" aria-labelledby="bio-name">
         <div className="bio-copy">
-          <p className="bio-role">Engineer-led, AI-assisted</p>
+          <p className="bio-role">Building out of curiosity.</p>
           <h1 id="bio-name">
             William Yu<span>.</span>
           </h1>
           <p className="bio-summary">
             I’m a backend software engineer at <strong>JPMorgan Chase</strong>.
-            I create thoughtful AI-powered products, 3D simulations, and games
-            for the web.
+            Outside of work, I enjoy exploring what’s possible with AI agents,
+            3D simulations, and browser-based games.
           </p>
           <div className="bio-actions">
             <Link to="/projects">

@@ -13,8 +13,9 @@ test("shows William's photo and introduction without playing sounds on CTA links
   );
 
   expect(screen.getByRole("img", { name: "William Yu" })).toHaveAttribute("src", portrait);
-  expect(screen.getByText("Engineer-led, AI-assisted")).toBeVisible();
+  expect(screen.getByText("Building out of curiosity.")).toBeVisible();
   expect(screen.getByText("JPMorgan Chase")).toBeVisible();
+  expect(screen.getByText(/Outside of work, I enjoy exploring what’s possible with AI agents, 3D simulations, and browser-based games\./)).toBeVisible();
   expect(screen.getByText(/LLM APIs, RAG pipelines/)).toBeVisible();
   expect(screen.getByText(/OpenAI API, streaming AI interfaces/)).toBeVisible();
   const projects = screen.getByRole("link", { name: "View projects" });
