@@ -1,140 +1,83 @@
-import * as React from "react";
-import PropTypes from "prop-types";
-import AppBar from "@mui/material/AppBar";
-import Avatar from "@mui/material/Avatar";
-import Button from "@mui/material/Button";
-import Grid from "@mui/material/Grid";
-import HelpIcon from "@mui/icons-material/Help";
-import IconButton from "@mui/material/IconButton";
-import Link from "@mui/material/Link";
-import MenuIcon from "@mui/icons-material/Menu";
-import NotificationsIcon from "@mui/icons-material/Notifications";
-import Tab from "@mui/material/Tab";
-import Tabs from "@mui/material/Tabs";
-import Toolbar from "@mui/material/Toolbar";
-import Tooltip from "@mui/material/Tooltip";
-import Typography from "@mui/material/Typography";
-import TypeWriterEffect from "react-typewriter-effect";
-import { useLocation } from "react-router-dom";
-import "./Header.css";
-import Clock from "./Clock.js";
-import CloudIcon from "@mui/icons-material/Cloud";
-import Weather from "./Weather.js";
-import Box from "@mui/material/Box";
-import DescriptionIcon from "@mui/icons-material/Description";
+import React, { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import Down from "@mui/icons-material/KeyboardArrowDownRounded";
+import Menu from "@mui/icons-material/MenuRounded";
+import Close from "@mui/icons-material/CloseRounded";
+import { pages, apps } from "./Content";
+import WeatherClock from "./WeatherClock";
 
-const lightColor = "rgba(255, 255, 255, 0.7)";
+export default function Header({ btnSound, active }) {
+  const [open, setOpen] = useState("");
+  const trigger = useRef(null);
+  useEffect(() => { setOpen(""); }, [active]);
+  const toggle = (event, name) => {
+    trigger.current = event.currentTarget;
+    btnSound();
+    setOpen(open === name ? "" : name);
+  };
 
-function Header(props) {
-  const { onDrawerToggle, btnSound } = props;
-  const resumeLink =
-    "https://docs.google.com/document/d/1yT5g5qLfffm5N2rtVY4ryuQgEpu9_L9wLoU5pW948E8/edit?usp=sharing";
-  const location = useLocation();
+  useEffect(() => {
+    if (!open) return;
+    function dismiss(event) {
+      const menu = document.getElementById(trigger.current.getAttribute("aria-controls"));
+      if (!trigger.current.contains(event.target) && !menu?.contains(event.target)) setOpen("");
+    }
+    function onKey(event) {
+      if (event.key === "Escape") {
+        setOpen("");
+        trigger.current?.focus();
+      }
+    }
+    const viewport = window.matchMedia?.("(max-width: 865px)");
+    const close = () => setOpen("");
+    viewport?.addEventListener?.("change", close);
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      viewport?.removeEventListener?.("change", close);
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, [open]);
+
+  const links = routes => routes.map(({label, url}) => (
+    <Link key={url} to={url} aria-current={active?.url === url ? "page" : undefined}
+      onClick={() => { setOpen(""); btnSound(); }}>{label}</Link>
+  ));
+  const pageLinks = links(pages);
+  const appLinks = links(apps);
 
   return (
-    <React.Fragment>
-      <AppBar component="div" color="primary" position="sticky" elevation={6}>
-        <Toolbar sx={{ minHeight: 48, px: 2, position: "relative" }}>
-          <Grid
-            container
-            spacing={1}
-            sx={{ display: "flex", alignItems: "center" }}
-          >
-            <Grid sx={{ display: { sm: "none", xs: "block" } }} item>
-              <IconButton
-                color="inherit"
-                aria-label="open drawer"
-                onClick={() => {
-                  onDrawerToggle();
-                  btnSound();
-                }}
-                edge="start"
-              >
-                <MenuIcon sx={{ color: "white" }} />
-              </IconButton>
-            </Grid>
-            <Grid
-              sx={{ mt: 1.5, display: "flex", alignItems: "center" }}
-              item
-              xs
-            >
-              <Clock />
-            </Grid>
-            <Grid
-              component="div"
-              sx={{ display: "flex", mt: 2, justifyContent: "space-even" }}
-            >
-              <Weather sx={{ mt: 2 }} />
-            </Grid>
-          </Grid>
-          {location.pathname === "/resume" && (
-            <Box
-              sx={{
-                position: "absolute",
-                left: 0,
-                right: 0,
-                top: 0,
-                bottom: 0,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                pointerEvents: "none", // allow header controls to remain clickable
-              }}
-            >
-              <Box sx={{ pointerEvents: "auto" }}>
-                {" "}
-                <Button
-                  variant="contained"
-                  color="secondary"
-                  size="small"
-                  sx={{
-                    borderRadius: 3,
-                    textTransform: "none",
-                    fontWeight: 600,
-                    boxShadow: 2,
-                    background: "#fff",
-                    color: "primary.main",
-                    "&:hover": { background: "#f5f5f5" },
-                    minWidth: 120,
-                    height: 28,
-                    fontSize: "0.75rem",
-                    py: 0.5,
-                    display: { xs: "none", sm: "inline-flex" },
-                  }}
-                  onClick={() => window.open(resumeLink, "_blank")}
-                >
-                  View Resume
-                </Button>
-                <IconButton
-                  sx={{
-                    background: "#fff",
-                    color: "primary.main",
-                    borderRadius: 2,
-                    boxShadow: 2,
-                    height: 28,
-                    width: 28,
-                    display: { xs: "inline-flex", sm: "none" },
-                    ml: 0,
-                    "@media (max-width:315px)": {
-                      display: "none",
-                    },
-                  }}
-                  onClick={() => window.open(resumeLink, "_blank")}
-                  aria-label="Open Resume"
-                >
-                  <DescriptionIcon fontSize="small" />
-                </IconButton>
-              </Box>
-            </Box>
-          )}
-        </Toolbar>
-      </AppBar>
-    </React.Fragment>
+    <header className="work-header">
+      <div className="work-width work-nav">
+        <Link className="work-brand" to="/" onClick={() => { setOpen(""); btnSound(); }} aria-label="William Yu">
+          <svg viewBox="0 0 48 32" width="45" height="30" aria-hidden="true">
+            <path fill="currentColor" d="M0 3h7l5.4 18L18 3h6.3l5.5 18 2-6L25 3h7.4l3.7 7L41 3h7L37.6 18l-4 11h-7.3L21 12.3 15.8 29H8z"/>
+          </svg>
+          <span>William Yu</span>
+        </Link>
+        <nav className="work-nav-links" aria-label="Main">
+          {pageLinks}
+          <button type="button" className={apps.includes(active) ? "work-current" : undefined} aria-expanded={open === "apps"} aria-controls="work-apps"
+            onClick={event => toggle(event, "apps")}>Apps <Down /></button>
+          <div id="work-apps" className="work-popover" hidden={open !== "apps"}>
+            {appLinks}
+          </div>
+        </nav>
+        <div className="work-utilities">
+          <WeatherClock btnSound={btnSound} open={open === "weather"}
+            onToggle={event => toggle(event, "weather")} />
+          <button type="button" className="work-mobile-toggle" aria-label="Navigation"
+            aria-expanded={open === "mobile"} aria-controls="work-mobile"
+            onClick={event => toggle(event, "mobile")}>{open === "mobile" ? <Close /> : <Menu />}</button>
+        </div>
+        <nav id="work-mobile" aria-label="Mobile" className="work-popover" hidden={open !== "mobile"}>
+          {pageLinks}
+          <div className="work-app-links">{appLinks}</div>
+        </nav>
+      </div>
+    </header>
   );
 }
-
-Header.propTypes = {
-  onDrawerToggle: PropTypes.func.isRequired,
-};
-
-export default Header;

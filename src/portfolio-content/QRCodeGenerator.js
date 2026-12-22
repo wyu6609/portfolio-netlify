@@ -1,242 +1,74 @@
-import React, { useState, useRef } from "react";
-import {
-  TextField,
-  Button,
-  Modal,
-  Box,
-  Typography,
-  CircularProgress,
-  Paper,
-} from "@mui/material";
-import QrCode2Icon from "@mui/icons-material/QrCode2";
-import { toast } from "react-toastify";
+import { useEffect, useRef, useState } from "react";
+import Download from "@mui/icons-material/DownloadRounded";
 import "./QRCodeGenerator.css";
 
-const QRCodeGenerator = () => {
-  const [input, setInput] = useState("");
-  const [open, setOpen] = useState(false);
-  const [qrImageUrl, setQrImageUrl] = useState("");
-  const [loading, setLoading] = useState(false);
-  const canvasRef = useRef(null);
-  const toastShownRef = useRef(false);
+export default function QRCodeGenerator({ btnSound }) {
+  const [image, setImage] = useState("");
+  const [status, setStatus] = useState("");
+  const request = useRef(null);
+  const loading = status === "Generating...";
 
-  const generateQRCode = async () => {
-    if (!input.trim()) {
-      if (!toastShownRef.current) {
-        toastShownRef.current = true;
-        toast.error("Please enter a string to generate QR code", {
-          onClose: () => {
-            toastShownRef.current = false;
-          },
-        });
-      }
+  useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => () => { if (image) URL.revokeObjectURL(image); }, [image]);
+
+  async function generate(event) {
+    event.preventDefault();
+    const input = event.currentTarget.elements.content;
+    if (!input.value.trim()) {
+      input.focus();
+      setStatus("Enter text or a URL first.");
       return;
     }
-
-    setLoading(true);
-
+    if (request.current) return;
+    btnSound();
+    setImage("");
+    setStatus("Generating...");
+    const controller = new AbortController();
+    request.current = controller;
+    const timer = setTimeout(() => controller.abort(), 15000);
     try {
-      // Using a free QR code API - goqr.me
-      const encodedInput = encodeURIComponent(input);
-      const url = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodedInput}&format=jpeg`;
-
-      // Fetch the QR code as a blob
-      const response = await fetch(url);
+      const data = encodeURIComponent(input.value);
+      const response = await fetch(
+        "https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=" + data + "&format=jpeg",
+        { signal: controller.signal }
+      );
+      if (!response.ok) throw new Error("QR service unavailable");
       const blob = await response.blob();
-      const imageUrl = URL.createObjectURL(blob);
-
-      setQrImageUrl(imageUrl);
-      setOpen(true);
-    } catch (error) {
-      console.error("Error generating QR code:", error);
-      if (!toastShownRef.current) {
-        toastShownRef.current = true;
-        toast.error("Failed to generate QR code. Please try again.", {
-          onClose: () => {
-            toastShownRef.current = false;
-          },
-        });
-      }
+      if (!blob.type.startsWith("image/")) throw new Error("Invalid image");
+      setImage(URL.createObjectURL(blob));
+      setStatus("QR code ready");
+    } catch {
+      setStatus("Could not generate a code. Please try again.");
     } finally {
-      setLoading(false);
+      clearTimeout(timer);
+      request.current = null;
     }
-  };
-
-  const handleClose = () => {
-    setOpen(false);
-    if (qrImageUrl) {
-      URL.revokeObjectURL(qrImageUrl);
-      setQrImageUrl("");
-    }
-  };
-
-  const handleDownload = () => {
-    if (qrImageUrl) {
-      const link = document.createElement("a");
-      link.href = qrImageUrl;
-      link.download = `qrcode-${Date.now()}.jpeg`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
-  };
-
-  const handleKeyPress = (e) => {
-    if (e.key === "Enter") {
-      generateQRCode();
-    }
-  };
+  }
 
   return (
-    <Paper
-      sx={{
-        p: 3,
-        maxWidth: 500,
-        mx: "auto",
-        borderRadius: 4,
-        boxShadow: 4,
-        background: "linear-gradient(135deg, #f8fafc 0%, #e3e9f3 100%)",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-        gap: 2,
-      }}
-    >
-      <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
-        <QrCode2Icon sx={{ fontSize: 40, mr: 2, color: "primary.main" }} />
-        <Typography variant="h5" sx={{ fontWeight: 700, color: "black" }}>
-          QR Code Generator
-        </Typography>
-      </Box>
-
-      <Typography
-        variant="body2"
-        sx={{ mb: 2, color: "text.secondary", fontSize: 14 }}
-      >
-        Enter any text or URL to generate a QR code
-      </Typography>
-
-      <Box
-        sx={{
-          display: "flex",
-          gap: 1,
-          flexDirection: { xs: "column", sm: "row" },
-        }}
-      >
-        <TextField
-          fullWidth
-          placeholder="Enter text or URL..."
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyPress={handleKeyPress}
-          variant="outlined"
-          sx={{
-            "& .MuiOutlinedInput-root": {
-              borderRadius: 2,
-            },
-          }}
-        />
-        <Button
-          variant="contained"
-          color="primary"
-          onClick={generateQRCode}
-          disabled={loading}
-          sx={{
-            px: 3,
-            borderRadius: 2,
-            fontWeight: 600,
-            height: "56px",
-            whiteSpace: "nowrap",
-          }}
-        >
-          {loading ? <CircularProgress size={24} /> : "Generate"}
-        </Button>
-      </Box>
-
-      <Typography
-        variant="caption"
-        sx={{
-          display: "block",
-          color: "text.secondary",
-          fontSize: 12,
-        }}
-      >
-        💡 Tip: Press Enter to generate QR code
-      </Typography>
-
-      {/* Modal for displaying QR Code */}
-      <Modal
-        open={open}
-        onClose={handleClose}
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <Box
-          sx={{
-            background: "white",
-            borderRadius: 3,
-            boxShadow: 10,
-            p: 4,
-            maxWidth: 500,
-            width: "90%",
-            textAlign: "center",
-          }}
-        >
-          <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
-            Your QR Code
-          </Typography>
-
-          {qrImageUrl && (
-            <Box sx={{ mb: 3 }}>
-              <img
-                src={qrImageUrl}
-                alt="Generated QR Code"
-                style={{
-                  maxWidth: "100%",
-                  height: "auto",
-                  borderRadius: 2,
-                  border: "2px solid #e0e0e0",
-                }}
-              />
-            </Box>
-          )}
-
-          <Typography
-            variant="body2"
-            sx={{
-              mb: 3,
-              color: "text.secondary",
-              wordBreak: "break-word",
-            }}
-          >
-            <strong>Data:</strong> {input}
-          </Typography>
-
-          <Box sx={{ display: "flex", gap: 2, justifyContent: "center" }}>
-            <Button
-              variant="contained"
-              color="primary"
-              onClick={handleDownload}
-              sx={{ borderRadius: 2, fontWeight: 600 }}
-            >
-              Download JPEG
-            </Button>
-            <Button
-              variant="outlined"
-              color="primary"
-              onClick={handleClose}
-              sx={{ borderRadius: 2, fontWeight: 600 }}
-            >
-              Close
-            </Button>
-          </Box>
-        </Box>
-      </Modal>
-    </Paper>
+    <section className="qr-tool">
+      <div className="work-intro">
+        <h1>QR code generator<span>.</span></h1>
+      </div>
+      <form onSubmit={generate}>
+        <label htmlFor="qr-content">Text or URL</label>
+        <div>
+          <input type="text" name="content" id="qr-content" placeholder="https://example.com"
+            readOnly={loading} onChange={() => { setImage(""); setStatus(""); }} />
+          <button disabled={loading}>Generate</button>
+        </div>
+        <small>QR Server receives the text you submit. Keep private information out of your code.</small>
+      </form>
+      <p role="status">{status}</p>
+      {image && (
+        <div className="qr-result">
+          <img src={image} width="400" height="400" alt="Generated QR code" />
+          <a href={image} download="qrcode.jpeg" onClick={btnSound}>
+            <Download /> Download JPEG
+          </a>
+          <button onClick={() => { btnSound(); setImage(""); setStatus(""); }}>Close</button>
+        </div>
+      )}
+    </section>
   );
-};
-
-export default QRCodeGenerator;
+}

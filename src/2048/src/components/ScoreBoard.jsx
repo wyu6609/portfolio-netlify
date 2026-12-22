@@ -1,25 +1,13 @@
-import React from "react";
-import { Typography, Box } from "@mui/material";
+import { Box } from "@mui/material";
 
-const ScoreBoard = ({ score, highScore }) => (
-  <Box
-    sx={{
-      marginTop: "20px",
-      padding: 2,
-      backgroundColor: "#F57C00",
-      color: "white",
-      textAlign: "center",
-      borderRadius: "8px",
-      width: "250px",
-      fontSize: "20px",
-      fontWeight: "bold",
-    }}
-  >
-    <Typography variant="h6">Score: {score}</Typography>
-    <Typography variant="subtitle1" sx={{ fontSize: "16px", color: "#FFF" }}>
-      High Score: {highScore}
-    </Typography>
-  </Box>
-);
-
-export default ScoreBoard;
+export default function ScoreBoard({ score, highScore }) {
+  return (
+    <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
+      <h1 style={{ margin: 0, fontSize: "clamp(30px, 6vw, 44px)", letterSpacing: "-0.06em" }}>2048</h1>
+      <div style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>
+        <strong aria-live="polite">Score {score}</strong>
+        <div style={{ fontSize: 13 }}>High score {highScore}</div>
+      </div>
+    </Box>
+  );
+}

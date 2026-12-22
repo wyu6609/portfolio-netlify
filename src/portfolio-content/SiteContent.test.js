@@ -1,0 +1,60 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import "@testing-library/jest-dom";
+import { MemoryRouter } from "react-router-dom";
+import emailjs from "@emailjs/browser";
+import Blog from "./Blog";
+import Contact from "./Contact";
+import Resume from "./Resume";
+
+jest.mock("@emailjs/browser", () => ({ sendForm: jest.fn() }));
+
+afterEach(() => jest.restoreAllMocks());
+
+test("resume keeps both file links and can switch between readable text and PDF", () => {
+  const sound = jest.fn();
+  render(<MemoryRouter><Resume btnSound={sound} /></MemoryRouter>);
+  expect(screen.getByText("Software Engineer II")).toBeInTheDocument();
+  expect(screen.getByText("View projects")).toHaveAttribute("href", "/projects");
+  const pdf = screen.getByText("Download PDF");
+  expect(pdf).toHaveAttribute("download", "William-Yu-Resume.pdf");
+  fireEvent.click(screen.getByText("Preview PDF"));
+  expect(screen.getByLabelText("William Yu resume").getAttribute("data")).toContain(pdf.getAttribute("href"));
+  expect(screen.getByText("Google Docs").getAttribute("href")).toMatch(/^https:\/\/docs\.google\.com\//);
+  fireEvent.click(screen.getByText("View summary"));
+  expect(screen.getByText("Software Engineer II")).toBeInTheDocument();
+  expect(sound).toHaveBeenCalledTimes(2);
+});
+
+test("blog embeds only the video selected by the visitor", () => {
+  const sound = jest.fn();
+  render(<Blog btnSound={sound} />);
+  expect(screen.getAllByRole("article")).toHaveLength(5);
+  expect(screen.queryByTitle("Upgrade")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Play Upgrade" }));
+  expect(screen.getByTitle("Upgrade").getAttribute("src")).toContain("youtube-nocookie.com/embed/3xJFgELHOFU");
+  fireEvent.click(screen.getByRole("button", { name: "Play Algorithms" }));
+  expect(screen.getByTitle("Algorithms")).toBeInTheDocument();
+  expect(screen.queryByTitle("Upgrade")).not.toBeInTheDocument();
+  expect(sound).toHaveBeenCalledTimes(2);
+});
+
+test("contact keeps unsent messages and plays confirmation only after a successful retry", async () => {
+  const play = jest.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+  emailjs.sendForm.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce({});
+  render(<Contact btnSound={jest.fn()} />);
+  const address = screen.getByRole("textbox", { name: "Your email" });
+  const message = screen.getByRole("textbox", { name: "Message" });
+  const submit = screen.getByRole("button", { name: "Send message" });
+  fireEvent.change(address, { target: { value: "test@example.com" } });
+  fireEvent.change(message, { target: { value: "Hello" } });
+  fireEvent.click(submit);
+  expect(submit).toBeDisabled();
+  expect(await screen.findByText(/try again/i)).toBeInTheDocument();
+  expect(play).not.toHaveBeenCalled();
+  expect(message).toHaveValue("Hello");
+  fireEvent.click(submit);
+  expect(await screen.findByText(/message sent/i)).toBeInTheDocument();
+  expect(message).toHaveValue("");
+  expect(address).toHaveValue("");
+  expect(play).toHaveBeenCalledTimes(1);
+});

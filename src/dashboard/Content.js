@@ -1,42 +1,24 @@
-import * as React from "react";
-import { Routes, Route, useNavigate } from "react-router-dom";
-import Paper from "@mui/material/Paper";
+import { lazy } from "react";
 import Bio from "../portfolio-content/about/Bio";
 import Projects from "../portfolio-content/Projects";
-import Contact from "../portfolio-content/Contact";
-import Blog from "../portfolio-content/Blog";
-import Fragments from "../portfolio-content/Fragments";
 import Resume from "../portfolio-content/Resume";
-import Error from "../portfolio-content/Error";
-import GameApp from "../2048/src/Game";
-import App from "../todo/src/App";
-import UserLogin from "../portfolio-content/UserLogin";
-import QRCodeGenerator from "../portfolio-content/QRCodeGenerator";
-import NetworkDetails from "../portfolio-content/NetworkDetails";
-export default function Content({ setSelectedIndex, btnSound, MyLinks }) {
-  return (
-    <Routes>
-      <Route
-        path="/"
-        element={
-          <Bio
-            setSelectedIndex={setSelectedIndex}
-            btnSound={btnSound}
-            MyLinks={MyLinks}
-          />
-        }
-      />
-      <Route path="/projects" element={<Projects />} />
-      <Route path="/resume" element={<Resume />} />
-      <Route path="/blog" exact element={<Blog />} />{" "}
-      <Route path="/fragments" element={<Fragments />} />
-      <Route path="/qr-code" element={<QRCodeGenerator />} />
-      <Route path="/device-diagnostics" element={<NetworkDetails />} />
-      <Route path="/contact" element={<Contact btnSound />} />
-      <Route path="/2048" element={<GameApp btnSound />} />
-      <Route path="/Todo" element={<App btnSound />} />
-      <Route path="/login" element={<UserLogin />} />
-      <Route path="*" element={<Error />} />
-    </Routes>
-  );
-}
+import Blog from "../portfolio-content/Blog";
+import Contact from "../portfolio-content/Contact";
+
+// The menu, active link, page title and route all use the same entry.
+export const pages = [
+  { label: "Home", url: "/", View: Bio },
+  { label: "Projects", url: "/projects", View: Projects },
+  { label: "Resume", url: "/resume", View: Resume },
+  { label: "Blog", url: "/blog", View: Blog },
+];
+export const apps = [
+  { label: "2048", url: "/2048", View: lazy(() => import("../2048/src/Game")) },
+  { label: "Todo", url: "/Todo", View: lazy(() => import("../todo/src/App")) },
+  { label: "Fragments", url: "/fragments", View: lazy(() => import("../portfolio-content/Fragments")) },
+  { label: "QR code generator", url: "/qr-code", View: lazy(() => import("../portfolio-content/QRCodeGenerator")) },
+  { label: "Device diagnostics", url: "/device-diagnostics", View: lazy(() => import("../portfolio-content/NetworkDetails")) },
+  { label: "Weather login", url: "/login", View: lazy(() => import("../portfolio-content/UserLogin")) },
+];
+export const contact = { label: "Contact", url: "/contact", View: Contact };
+export const routes = [...pages, ...apps, contact];

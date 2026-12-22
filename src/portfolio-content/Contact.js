@@ -1,144 +1,54 @@
-import * as React from "react";
-import { useNavigate } from "react-router-dom";
-import Avatar from "@mui/material/Avatar";
-import Button from "@mui/material/Button";
-import CssBaseline from "@mui/material/CssBaseline";
-import TextField from "@mui/material/TextField";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import Checkbox from "@mui/material/Checkbox";
-import Link from "@mui/material/Link";
-import Paper from "@mui/material/Paper";
-import Box from "@mui/material/Box";
-import Grid from "@mui/material/Grid";
-import EmailIcon from "@mui/icons-material/Email";
-import Typography from "@mui/material/Typography";
-import { toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { useState } from "react";
+import Send from "@mui/icons-material/SendRounded";
 import emailjs from "@emailjs/browser";
-
-const sentSound = () => {
-  let sentAudio = new Audio("/sounds/sent.mp3");
-  sentAudio.play();
-};
+import "./Contact.css";
 
 export default function Contact({ btnSound }) {
-  const navigate = useNavigate();
-  const form = React.useRef();
-  const [emailAddress, setEmailAddress] = React.useState();
-  const [formMessage, setFormMessage] = React.useState();
-  const sendEmail = (e) => {
-    e.preventDefault();
+  const [status, setStatus] = useState("");
+  const sending = status === "pending";
 
-    emailjs
-      .sendForm(
-        "service_t9roolf",
-        "template_xwgfxun",
-        e.target,
-        "2DPcLjKjvPiBDX_s5"
-      )
-      .then(
-        (result) => {
-          console.log(result.text);
-          sentSound();
-          toast.success(`Message successfully sent!`, {
-            theme: "colored",
-            position: "top-center",
-            autoClose: 800,
-            hideProgressBar: true,
-            closeOnClick: true,
-            pauseOnHover: false,
-            draggable: false,
-            progress: undefined,
-          });
-        },
-        (error) => {
-          console.log(error.text);
-          toast.error(`Message failed to send!`, {
-            theme: "colored",
-            position: "top-center",
-            autoClose: 800,
-            hideProgressBar: true,
-            closeOnClick: true,
-            pauseOnHover: false,
-            draggable: false,
-            progress: undefined,
-          });
-        }
-      );
-
-    e.target.reset();
-  };
+  async function sendEmail(event) {
+    event.preventDefault();
+    if (sending) return;
+    const form = event.currentTarget;
+    if (!form.elements.message.value.trim()) {
+      setStatus("empty");
+      form.elements.message.focus();
+      return;
+    }
+    setStatus("pending");
+    try {
+      await emailjs.sendForm("service_t9roolf", "template_xwgfxun", form, "2DPcLjKjvPiBDX_s5");
+    } catch {
+      setStatus("error");
+      return;
+    }
+    form.reset();
+    setStatus("sent");
+    new Audio("/sounds/sent.mp3").play().catch(() => {});
+  }
 
   return (
-    <Grid container align="center" className="aboutContainer">
-      <Grid item xs={12} sm={12} md={12}>
-        <Paper sx={{ mx: { xs: 0, sm: 10 } }}>
-          <Box
-            sx={{
-              py: 10,
-              my: 5,
-              mx: 5,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-            }}
-          >
-            <Avatar sx={{ mb: 1, bgcolor: "primary.main" }}>
-              <EmailIcon />
-            </Avatar>
-            <Typography component="h1" variant="h5" sx={{ mb: 2 }}>
-              Leave me a message!
-            </Typography>
-            <Box
-              component="form"
-              ref={form}
-              onSubmit={sendEmail}
-              noValidate
-              //   onSubmit={handleSubmit}
-              sx={{ mt: 1 }}
-            >
-              <TextField
-                margin="normal"
-                required
-                fullWidth
-                id="email"
-                label="email address"
-                name="email"
-                autoFocus
-                onChange={(e) => {
-                  setEmailAddress(e.target.value);
-                }}
-              />
-              <TextField
-                margin="normal"
-                required
-                fullWidth
-                name="message"
-                label="message me"
-                type="message"
-                id="message"
-                onChange={(e) => {
-                  setFormMessage(e.target.value);
-                }}
-                multiline
-                rows={5}
-              />
-
-              <Button
-                onClick={() => {
-                  btnSound();
-                }}
-                type="submit"
-                variant="contained"
-                sx={{ mt: 3, mb: 2 }}
-                disabled={!emailAddress || !formMessage}
-              >
-                Send your message!
-              </Button>
-            </Box>
-          </Box>
-        </Paper>
-      </Grid>
-    </Grid>
+    <div className="contact-layout">
+      <div className="work-intro">
+        <h1>Contact<span>.</span></h1>
+      </div>
+      <form className="contact-form" onSubmit={sendEmail} onChange={() => setStatus("")}>
+        <label htmlFor="email">Your email</label>
+        <input id="email" name="email" type="email" autoComplete="email" required readOnly={sending} />
+        <label htmlFor="message">Message</label>
+        <textarea id="message" name="message" rows="7" required readOnly={sending} />
+        <div className="contact-actions">
+          <button type="submit" disabled={sending} onClick={btnSound}>
+            {sending ? "Sending…" : "Send message"} <Send />
+          </button>
+          <p role="status">
+            {status === "sent" && "Message sent. Thanks for reaching out!"}
+            {status === "error" && "Your message didn’t send. Please try again."}
+            {status === "empty" && "Please enter a message."}
+          </p>
+        </div>
+      </form>
+    </div>
   );
 }

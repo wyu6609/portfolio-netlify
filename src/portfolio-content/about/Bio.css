@@ -1,0 +1,153 @@
+.bio {
+  max-width: 1100px;
+  margin-inline: auto;
+  padding-block: clamp(6px, 2vw, 28px) 0;
+}
+
+.bio-intro {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  align-items: center;
+  gap: clamp(32px, 6vw, 92px);
+}
+
+.bio-copy .bio-role {
+  color: var(--active);
+  font-size: clamp(15px, 1.25vw, 18px);
+  font-weight: 610;
+  letter-spacing: -.023em;
+  margin-bottom: 10px;
+}
+
+.bio-copy h1 {
+  color: var(--ink);
+  font-size: clamp(58px, 6.9vw, 96px);
+  line-height: 1.05;
+  font-weight: 725;
+  letter-spacing: -.075em;
+}
+
+.bio-copy h1 span { color: var(--accent); }
+.bio-copy .bio-summary {
+  max-width: 49ch;
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: clamp(17px, 1.4vw, 20px);
+  line-height: 1.65;
+  font-weight: 430;
+  letter-spacing: -.02em;
+  text-wrap: pretty;
+}
+.bio-summary strong { color: var(--ink); font-weight: 610; }
+
+.bio-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 32px;
+  flex-wrap: wrap;
+}
+.bio .bio-actions a {
+  min-height: 48px;
+  padding-inline: 20px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 590;
+  background: #fff;
+  color: var(--ink);
+  gap: 9px;
+}
+.bio .bio-actions a:hover { border-color: var(--accent); color: var(--active); }
+.bio .bio-actions a:first-child {
+  color: #fff;
+  background: var(--ink);
+  border-color: transparent;
+}
+.bio .bio-actions a:first-child:hover {
+  background: color-mix(in srgb, var(--accent) 55%, var(--ink));
+}
+
+.bio-profiles { display: flex; align-items: center; gap: 12px; }
+.bio-profiles .profile-button {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--brand);
+  border: 1px solid color-mix(in srgb, var(--brand) 14%, white);
+  background: linear-gradient(150deg, #fff, color-mix(in srgb, var(--brand) 9%, white));
+  box-shadow: inset 0 2px 1px #ffffffb3, 0 3px 8px #1520380c;
+  transition: transform .18s, border-color .18s, box-shadow .18s;
+}
+.bio-profiles .MuiSvgIcon-root { font-size: 28px; }
+.bio-profiles .profile-button:hover {
+  border-color: var(--brand);
+  box-shadow: 0 4px 12px #15203815;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .bio-profiles .profile-button:hover { transform: translateY(-2px); }
+  .bio-profiles .profile-button:active { transform: scale(.96); }
+}
+@media(max-width:900px) {
+  .bio-profiles { flex-basis: 100%; }
+}
+
+.bio-portrait {
+  width: min(100%, 398px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  justify-self: center;
+  background: #dceafa;
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--accent) 9%, white),
+    color-mix(in srgb, var(--accent) 28%, white));
+}
+.bio-portrait img { display: block; width: 100%; height: auto; }
+
+.bio-skills {
+  display: grid;
+  grid-template-columns: 1.22fr 1.15fr .8fr;
+  gap: 24px;
+  border-top: 1px solid var(--edge);
+  margin: clamp(40px, 5vw, 76px) 0 0;
+  padding-top: 32px;
+}
+.bio-skills dt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 17px;
+  line-height: 1.4;
+  font-weight: 655;
+  letter-spacing: -.032em;
+}
+.bio-skills dt svg { color: var(--active); }
+.bio-skills dd {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 9px 0 0;
+  text-wrap: pretty;
+}
+
+@media (max-width: 865px) {
+  .bio-intro { gap: 24px; }
+  .bio-copy h1 { font-size: 6.9vw; }
+  .bio-copy .bio-summary { margin-top: 15px; font-size: 16px; }
+  .bio-actions { margin-top: 22px; }
+  .bio-skills dd { font-size: 14px; }
+}
+@media (max-width: 680px) {
+  .bio { padding-top: 0; }
+  .bio-intro { grid-template-columns: 1fr; text-align: center; }
+  .bio-portrait { grid-row: 1; width: clamp(144px, 45vw, 220px); }
+  .bio-copy h1 { font-size: clamp(42px, 12vw, 64px); }
+  .bio-copy .bio-role { margin-bottom: 5px; }
+  .bio-copy .bio-summary { max-width: 43ch; margin-inline: auto; line-height: 1.55; }
+  .bio-actions { justify-content: center; gap: 9px; }
+  .bio-profiles { justify-content: center; margin-top: 5px; }
+  .bio .bio-actions a { min-height: 45px; font-size: 14px; padding-inline: 15px; gap: 6px; }
+  .bio-skills { grid-template-columns: 1fr; gap: 21px; padding-top: 26px; margin-top: 32px; }
+  .bio-skills dt { font-size: 16px; }
+  .bio-skills dd { margin-top: 4px; }
+}

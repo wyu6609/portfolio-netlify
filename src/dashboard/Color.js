@@ -1,63 +1,32 @@
 import React from "react";
-import { Container, IconButton } from "@mui/material";
-import CircleIcon from "@mui/icons-material/Circle";
 
-const colorSound = () => {
-  let colorAudio = new Audio("/sounds/water_drop.mp3");
-  colorAudio.play();
-};
-
-const colorPalette = [
-  {
-    mainColor: "#1976d2",
-    secondaryColor: "#84baf0",
-  },
-  {
-    mainColor: "#00ab55",
-    secondaryColor: "#55ffa9",
-  },
-  {
-    mainColor: "#f57c00",
-    secondaryColor: "#ffbd7a",
-  },
-  {
-    mainColor: "#c2185b",
-    secondaryColor: "#ee7da9",
-  },
-  {
-    mainColor: "#5048e5",
-    secondaryColor: "#a7a3f1",
-  },
+const defaultTheme = { name: "Blue", mainColor: "#1976d2", secondaryColor: "#84baf0", ink: "#155eae" };
+export const colorPalette = [
+  defaultTheme,
+  { name: "Green", mainColor: "#00ab55", secondaryColor: "#55ffa9", ink: "#047443" },
+  { name: "Orange", mainColor: "#f57c00", secondaryColor: "#ffbd7a", ink: "#ac4f02" },
+  { name: "Pink", mainColor: "#c2185b", secondaryColor: "#ee7da9", ink: "#a4124c" },
+  { name: "Purple", mainColor: "#5048e5", secondaryColor: "#a7a3f1", ink: "#443bca" },
 ];
 
-const Color = ({ setColorMain, setColorSecondary }) => {
-  let renderColorPalette = colorPalette.map((color) => {
-    return (
-      <IconButton
-        onClick={() => {
-          colorSound();
-          setColorMain(color.mainColor);
-          setColorSecondary(color.secondaryColor);
-        }}
-      >
-        <CircleIcon className="fancy_card1" sx={{ color: color.mainColor }} />
-      </IconButton>
-    );
-  });
+export function readTheme() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("MAIN_COLOR"));
+    return colorPalette.find(color => color.mainColor === saved) || defaultTheme;
+  } catch {
+    return defaultTheme;
+  }
+}
 
+export default function Color({ selected, onChange }) {
   return (
-    <Container
-      sx={{
-        mt: 2,
-        display: "flex",
-        justifyContent: "space-evenly",
-        backgroundColor: "#0f2033",
-        borderRadius: 20,
-      }}
-    >
-      {renderColorPalette}
-    </Container>
+    <div role="group" aria-label="Accent color">
+      <span className="theme-label">Theme</span>
+      {colorPalette.map(color => (
+        <button key={color.name} type="button" aria-label={color.name}
+          title={color.name} aria-pressed={selected === color}
+          style={{ "--swatch": color.mainColor }} onClick={() => onChange(color)} />
+      ))}
+    </div>
   );
-};
-
-export default Color;
+}

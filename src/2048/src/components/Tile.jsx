@@ -20,13 +20,15 @@ const Tile = ({ value }) => {
     <Box
       className="tile"
       sx={{
-        width: 80,
-        height: 80,
+        width: "100%",
+        minWidth: 0,
+        aspectRatio: "1",
+        color: value > 4 ? "#271c14" : "#483b32",
         backgroundColor: colors[Number(value)] || "#CDC1B4",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        fontSize: "24px",
+        fontSize: "clamp(15px, 5vw, 24px)",
         fontWeight: "bold",
         borderRadius: "8px",
         transition: "transform 0.2s ease-in-out",

@@ -1,161 +1,113 @@
-import React, { useState, useEffect } from "react";
-import VolumeUpIcon from "@mui/icons-material/VolumeUp";
-import Grid from "@mui/material/Grid";
-import Avatar from "@mui/material/Avatar";
-import Typography from "@mui/material/Typography";
-import { toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { createContext, useContext, useEffect, useState } from "react";
+
 const apiKey = "2efac6464a3c82a53742c450a59a383d";
+const newYork = { latitude: 40.71, longitude: -74.01 };
+const refreshEvery = 15 * 60 * 1000;
 
-const Weather = ({ selectedIndex }) => {
-  const [latitude, setLatitude] = useState(null);
-  const [longitude, setLongitude] = useState(null);
+const WeatherContext = createContext(null);
 
-  const [cityName, setCityName] = useState(null);
-  const [temp, setTemp] = useState(null);
-  const [weatherIcon, setWeatherIcon] = useState(null);
+export async function currentWeather({ latitude, longitude }, signal) {
+  const query = new URLSearchParams({
+    lat: latitude.toFixed(2), lon: longitude.toFixed(2), units: "imperial", appid: apiKey,
+  });
+  const response = await fetch("https://api.openweathermap.org/data/2.5/weather?" + query, { signal });
+  if (!response.ok) throw new Error("Weather unavailable");
+  const { main, weather, name, sys, visibility, wind, timezone } = await response.json();
+  if (!Number.isFinite(main?.temp)) throw new Error("Missing temperature");
+  const localTime = seconds => seconds && new Date((seconds + (timezone || 0)) * 1000)
+    .toLocaleTimeString("en-US", { timeZone: "UTC", hour: "numeric", minute: "2-digit" });
+  return {
+    ...weather?.[0], city: name || "Local weather", country: sys?.country,
+    temp: Math.round(main.temp), feelsLike: Math.round(main.feels_like),
+    humidity: main.humidity, pressure: main.pressure, visibility: Math.round(visibility / 1000),
+    windSpeed: Math.round(wind?.speed), windDirection: wind?.deg,
+    sunrise: localTime(sys?.sunrise), sunset: localTime(sys?.sunset),
+  };
+}
+
+// Only ask for a new permission in response to a visitor's explicit choice.
+async function hasLocationAccess() {
+  if (!navigator.geolocation || !navigator.permissions?.query) return false;
+  try {
+    return (await navigator.permissions.query({ name: "geolocation" })).state === "granted";
+  } catch {
+    return false;
+  }
+}
+
+export function WeatherProvider({ children }) {
+  const [place, setPlace] = useState(null);
+  const [reading, setReading] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [version, setVersion] = useState(0);
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  function locate() {
+    setLocating(true);
+    setLocationError(false);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setReading(null);
+        setPlace(coords);
+        setLocating(false);
+      },
+      () => {
+        setPlace(previous => previous || newYork);
+        setLocating(false);
+        setLocationError(true);
+      },
+      { timeout: 7000, maximumAge: refreshEvery }
+    );
+  }
 
   useEffect(() => {
-    // get geolocation on page load
-    checkGeoLocation();
+    let active = true;
+    hasLocationAccess().then(granted => {
+      if (!active) return;
+      if (granted) locate();
+      else setPlace(newYork);
+    });
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
-    // fetch weather api whenever latitude, longitude or selectedIndex states change
-    fetchWeather();
-  }, [latitude, longitude, selectedIndex]);
-
-  //fetch weather function
-  function fetchWeather() {
-    fetch(
-      `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&appid=${apiKey}&units=imperial`
-    )
-      .then((response) => response.json())
-      .then((data) => {
-        console.log(latitude, longitude);
-        setCityName(data.name);
-        setTemp(Math.round(data.main.temp));
-        setWeatherIcon(data.weather[0].icon);
-      });
-  }
-
-  //check browser geo location function
-  function checkGeoLocation() {
-    if (navigator.geolocation) {
-      success();
-    } else {
-      handleLocationError(false);
+    if (!place) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function update() {
+      setLoading(true);
+      setFailed(false);
+      try {
+        const data = await currentWeather(place, signal);
+        if (signal.aborted) return;
+        setReading(data);
+      } catch {
+        if (signal.aborted) return;
+        setReading(null);
+        setFailed(true);
+      } finally {
+        if (!signal.aborted) setLoading(false);
+      }
     }
-  }
+    update();
+    const timer = setInterval(update, refreshEvery);
+    return () => {
+      controller.abort();
+      clearInterval(timer);
+    };
+  }, [place, version]);
 
-  function handleLocationError(browserHasGeolocation) {
-    let errorMessage = browserHasGeolocation
-      ? "ERROR: YOUR GEOLOCATION IS DISABLED "
-      : "ERROR: YOUR BROWSER DOESN'T SUPPORT GEOLOCATION SERVICE.";
-    toast.error(
-      `${errorMessage} => Showing default city weather (NYC) instead`,
-      {
-        theme: "colored",
-        position: "bottom-center",
-        autoClose: 3000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: false,
-        draggable: false,
-        progress: undefined,
-      }
-    );
-    setLatitude(40.7127837);
-    setLongitude(-74.0059413);
-  }
+  const value = {
+    reading, failed, loading, locating, locationError,
+    coords: place === newYork ? null : place,
+    locate: navigator.geolocation ? locate : null,
+    refresh: () => setVersion(n => n + 1),
+  };
+  return <WeatherContext.Provider value={value}>{children}</WeatherContext.Provider>;
+}
 
-  function success() {
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setLatitude(position.coords.latitude);
-        setLongitude(position.coords.longitude);
-        toast.success(
-          `Geolocation success! Your coordinates are ${position.coords.latitude}, ${position.coords.longitude}`,
-          {
-            theme: "colored",
-            position: "bottom-center",
-            autoClose: 1000,
-            hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: false,
-            draggable: false,
-            progress: undefined,
-          }
-        );
-        toast.info("🔊 Turn on sounds for menu buttons!", {
-          position: "top-center",
-          autoClose: 1000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: false,
-          draggable: false,
-          progress: undefined,
-          toastId: "sound-toast",
-        });
-      },
-      () => {
-        handleLocationError(true);
-      }
-    );
-  }
-
-  return (
-    <>
-      {latitude ? (
-        <>
-          <Grid>
-            <Typography sx={{ fontSize: 12, mt: 0.5, color: "white" }}>
-              <a
-                href="https://openweathermap.org/api"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ color: "inherit", textDecoration: "none" }}
-              >
-                {cityName}
-              </a>
-            </Typography>
-          </Grid>
-          <Grid>
-            <a
-              href="https://openweathermap.org/api"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ color: "inherit", textDecoration: "none" }}
-            >
-              <Avatar
-                sx={{ width: 25, height: 25 }}
-                alt="weather-icon"
-                src={`https://openweathermap.org/img/wn/${weatherIcon}@2x.png`}
-              />
-            </a>
-          </Grid>
-          <Grid>
-            <Typography sx={{ fontSize: 12, mt: 0.5, color: "white" }}>
-              <a
-                href="https://openweathermap.org/api"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ color: "inherit", textDecoration: "none" }}
-              >
-                {temp}°F
-              </a>
-            </Typography>
-          </Grid>
-        </>
-      ) : (
-        <>
-          <Typography sx={{ fontSize: 14, mt: 0.5, color: "white" }}>
-            fetching weather...
-          </Typography>
-        </>
-      )}
-    </>
-  );
-};
-
-export default Weather;
+export default function useWeather() {
+  return useContext(WeatherContext);
+}

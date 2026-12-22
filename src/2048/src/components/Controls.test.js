@@ -1,10 +1,11 @@
-import React from "react";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import Controls from "./Controls";
 
-describe("Controls", () => {
-  it("renders controls", () => {
-    render(<Controls />);
-    expect(screen.getByText(/up|down|left|right|restart/i)).toBeInTheDocument();
-  });
+test("reset, undo, and theme buttons activate their own actions", () => {
+  const onReset = jest.fn(), onUndo = jest.fn(), toggleTheme = jest.fn();
+  render(<Controls {...{onReset, onUndo, toggleTheme}} />);
+  for (const name of ["Reset", "Undo", "Dark mode"]) {
+    fireEvent.click(screen.getByRole("button", { name }));
+  }
+  for (const handler of [onReset, onUndo, toggleTheme]) expect(handler).toHaveBeenCalledTimes(1);
 });

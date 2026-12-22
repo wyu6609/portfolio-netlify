@@ -38,6 +38,7 @@ export const moveTiles = (board, direction) => {
   const handleMove = (reverse = false, transpose = false) => {
     for (let i = 0; i < 4; i++) {
       let row = transpose ? newBoard.map((r) => r[i]) : newBoard[i];
+      const original = row.slice();
       if (reverse) row.reverse();
       let newRow = slide(row);
       while (newRow.length < 4) newRow.push(null);
@@ -47,7 +48,7 @@ export const moveTiles = (board, direction) => {
       } else {
         newBoard[i] = newRow;
       }
-      if (JSON.stringify(row) !== JSON.stringify(newRow)) moved = true;
+      if (original.some((value, index) => value !== newRow[index])) moved = true;
     }
   };
 

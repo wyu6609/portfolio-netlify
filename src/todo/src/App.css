@@ -1,38 +1,109 @@
-.App {
-  text-align: center;
+.todo-app {
+  max-width: 740px;
+  margin-inline: auto;
+  color: var(--ink);
 }
-
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
+.todo-app h1 { margin: 0; }
+.todo-app :is(input,button):not(:where(.MuiPaginationItem-root)) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  min-width: 0;
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+.todo-app button:not(:where(.MuiPaginationItem-root)) {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: calc(10px + 2vmin);
+  gap: 6px;
+  min-height: 42px;
+  min-width: 40px;
+  cursor: pointer;
+  border-radius: 10px;
+  color: var(--muted);
+}
+.todo-app button:not(:where(.MuiPaginationItem-root)):hover { color: var(--active); }
+.todo-app .todo-search { background: #fff; border: 1px solid var(--edge); min-width: 44px; }
+.todo-app input:not([type=checkbox]) {
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  font-size: 16px;
+  background: #fff;
+  padding: 10px 14px;
+  width: 100%;
+}
+.todo-app input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.todo-add { display: flex; gap: 10px; margin: 28px 0 16px; }
+.todo-app .todo-add button {
+  background: var(--ink);
+  color: white;
+  font-weight: 590;
+  flex: 0 0 104px;
+}
+.todo-app .todo-add button:hover { color: white; background: var(--active); }
+.todo-filters { display: flex; align-items: center; gap: 8px; margin: 20px 0 16px; }
+.todo-app .todo-filters button {
+  border: 1px solid var(--edge);
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 545;
+  padding: 0 16px;
+  background: #fff;
+  color: var(--ink);
+}
+.todo-app .todo-filters [aria-pressed="true"],
+.todo-app .todo-filters [aria-pressed="true"]:hover {
+  background: var(--ink);
+  border-color: var(--ink);
   color: white;
 }
-
-.App-link {
-  color: #61dafb;
+.todo-filters span { opacity: .8; font-size: 12px; }
+.todo-list, .todo-empty {
+  list-style: none;
+  margin: 0;
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--edge);
+  padding: 0 14px;
 }
-
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.todo-empty { padding: 42px 12px; text-align: center; color: var(--muted); }
+.todo-empty p { margin: 6px 0 0; }
+.todo-app .todo-empty button, .todo-empty svg { color: var(--active); }
+.todo-list li + li { border-top: 1px solid var(--edge); }
+.todo-row { display: flex; align-items: center; padding: 11px 0; }
+.todo-row input:not([type=checkbox]) { flex: 1; padding: 7px 8px; }
+.todo-check { display: grid; place-items: center; width: 42px; height: 42px; cursor: pointer; }
+.todo-check input { width: 19px; height: 19px; accent-color: var(--accent); cursor: pointer; }
+.todo-app .todo-row .todo-label {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  justify-content: space-between;
+  color: var(--ink);
+  font-weight: 530;
+  padding: 0 7px;
+  overflow-wrap: anywhere;
+}
+.todo-row button svg { font-size: 20px; }
+.todo-label svg { color: var(--muted); }
+.todo-label[aria-expanded="true"] svg { transform: rotate(180deg); }
+.todo-label .is-complete { color: var(--muted); text-decoration: line-through; }
+.todo-app .todo-row .todo-delete:hover, .todo-feedback.is-error { color: #b33131; }
+.todo-details { display: flex; flex-wrap: wrap; gap: 5px 22px; padding: 0 0 16px 49px; font-size: 13px; color: var(--muted); }
+.todo-app .MuiPagination-ul { justify-content: center; margin-top: 16px; }
+.todo-feedback { display: flex; align-items: center; gap: 4px; font-size: 14px; color: var(--active); }
+@media (max-width: 510px) {
+  .todo-add { margin: 19px 0 13px; gap: 6px; }
+  .todo-app .todo-add button { flex-basis: 79px; gap: 3px; }
+  .todo-list { padding-inline: 5px; }
+  .todo-filters { gap: 5px; margin: 14px 0; }
+  .todo-app .todo-filters button { padding-inline: 7px; font-size: 13px; gap: 4px; flex: auto; }
+  .todo-check { width: 36px; }
+  .todo-app .todo-row .todo-label { padding-inline: 3px; }
+  .todo-details { padding-left: 39px; }
+}
+@media (max-width: 359px) {
+  .todo-filters span { display: none; }
 }

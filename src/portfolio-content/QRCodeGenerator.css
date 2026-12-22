@@ -1,83 +1,34 @@
-/* QR Code Generator Styles */
-
-.qr-container {
-  display: flex;
-  flex-direction: column;
+.qr-tool { max-width: 740px; margin-inline: auto; }
+.qr-tool h1 { margin: 0; text-wrap: balance; }
+.qr-tool form { margin-top: 34px; }
+.qr-tool label { font-weight: 620; }
+.qr-tool form div { display: flex; gap: 10px; margin-block: 10px; }
+.qr-tool input { flex: 1; min-width: 0; width: 100%; border: 1px solid #cfd6e1; border-radius: 10px; padding: 12px 15px; font: inherit; font-size: 16px; }
+.qr-tool small { color: var(--muted); font-size: 14px; }
+.qr-tool :is(button, a) {
+  display: inline-flex;
+  min-height: 48px;
+  gap: 7px;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
-  min-height: 60vh;
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  border-radius: 10px;
+  padding-inline: 16px;
+  text-decoration: none;
 }
-
-.qr-input-section {
-  width: 100%;
-  max-width: 600px;
-  background: white;
-  padding: 2rem;
-  border-radius: 1rem;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-}
-
-.qr-input-wrapper {
-  display: flex;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.qr-input-wrapper input {
-  flex: 1;
-  min-width: 200px;
-}
-
-.qr-input-wrapper button {
-  white-space: nowrap;
-}
-
-/* Modal Styles */
-.qr-modal-content {
-  background: white;
-  border-radius: 1rem;
-  padding: 2rem;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-  max-width: 500px;
-  width: 90%;
-}
-
-.qr-image-container {
-  margin: 2rem 0;
-  display: flex;
-  justify-content: center;
-}
-
-.qr-image-container img {
-  max-width: 100%;
-  height: auto;
-  border-radius: 0.5rem;
-  border: 2px solid #e0e0e0;
-}
-
-.qr-button-group {
-  display: flex;
-  gap: 1rem;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-/* Responsive Design */
-@media (max-width: 600px) {
-  .qr-input-wrapper {
-    flex-direction: column;
-  }
-
-  .qr-modal-content {
-    padding: 1.5rem;
-  }
-
-  .qr-button-group {
-    flex-direction: column;
-  }
-
-  .qr-button-group button {
-    width: 100%;
-  }
+.qr-tool :is(button, a):hover { background: var(--active); }
+.qr-tool button:disabled { opacity: .65; cursor: wait; }
+.qr-tool [role="status"] { text-align: center; }
+.qr-result { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 18px auto; max-width: 310px; }
+.qr-result img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--edge); }
+.qr-result button { background: white; color: var(--ink); border: 1px solid var(--edge); }
+.qr-result button:hover { color: white; }
+@media(max-width:520px) {
+  .qr-tool form div { flex-direction: column; }
+  .qr-tool h1 { font-size: 38px; }
 }

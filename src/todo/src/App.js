@@ -1,168 +1,81 @@
-import React, { useState } from "react";
-import {
-  Container,
-  Typography,
-  Box,
-  Pagination,
-  IconButton,
-  TextField,
-  ButtonGroup,
-  Button,
-} from "@mui/material";
-import SearchIcon from "@mui/icons-material/Search";
-import TodoList from "./components/TodoList/TodoList";
-import AddTodo from "./components/AddTodo/AddTodo";
-import CustomSnackbar from "./components/Snackbar/Snackbar";
+import { useState } from "react";
+import Pagination from "@mui/material/Pagination";
+import Add from "@mui/icons-material/Add";
+import Search from "@mui/icons-material/Search";
+import Close from "@mui/icons-material/Close";
+import CheckList from "@mui/icons-material/PlaylistAddCheckRounded";
+import TodoItem from "./components/TodoList/TodoItem";
 import useTodo from "./hooks/useTodo";
+import "./App.css";
 
-const App = () => {
-  const {
-    todos,
-    input,
-    editingIndex,
-    editText,
-    snackbarOpen,
-    snackbarMessage,
-    snackbarSeverity,
-    currentPage,
-    itemsPerPage,
-    currentTodos,
-    searchQuery,
-    filterStatus,
-    setInput,
-    setEditText,
-    setSnackbarOpen,
-    setSearchQuery,
-    setFilterStatus,
-    addTodo,
-    toggleTodo,
-    deleteTodo,
-    startEditing,
-    saveEdit,
-    paginate,
-    filteredTodos,
-  } = useTodo();
+export default function App({ btnSound }) {
+  const state = useTodo();
+  const { todos, currentPage, pages, visible, setPage, notice } = state;
+  const [searchOpen, setSearchOpen] = useState(false);
+  const completed = todos.filter(task => task.completed).length;
+  const filters = [
+    ["all", "All", todos.length],
+    ["in-progress", "In progress", todos.length - completed],
+    ["completed", "Completed", completed],
+  ];
 
-  // State to control search bar visibility
-  const [isSearchVisible, setIsSearchVisible] = useState(false);
-
-  // Calculate total number of pages based on filtered todos
-  const totalPages = Math.ceil(filteredTodos.length / itemsPerPage);
-
-  // Count the number of in-progress and completed tasks
-  const inProgressCount = todos.filter((todo) => !todo.completed).length;
-  const completedCount = todos.filter((todo) => todo.completed).length;
+  function search(value) {
+    state.setSearchQuery(value);
+    setPage(1);
+  }
 
   return (
-    <Box
-      display="flex"
-      flexDirection="column"
-      alignItems="center"
-      bgcolor="#f5f5f5"
-      padding="1rem"
-      minHeight="100vh"
-    >
-      <Container
-        maxWidth="sm"
-        style={{
-          margin: "0 auto",
-          padding: "2rem",
-          maxWidth: "600px",
-          backgroundColor: "#ffffff",
-          borderRadius: "8px",
-          boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.1)",
-        }}
-      >
-        {/* Header and Search Icon */}
-        <Box display="flex" justifyContent="space-between" alignItems="center">
-          <Typography variant="h4" align="center" gutterBottom>
-            To-Do App
-          </Typography>
-          <IconButton onClick={() => setIsSearchVisible(!isSearchVisible)}>
-            <SearchIcon />
-          </IconButton>
-        </Box>
+    <section className="todo-app" aria-labelledby="todo-title"
+      onClick={event => { if (event.target.closest("button, input[type=checkbox]")) btnSound?.(); }}>
+      <div className="work-intro">
+        <h1 id="todo-title">Todo<span>.</span></h1>
+        <button className="todo-search" aria-label={searchOpen ? "Close search" : "Search tasks"} aria-expanded={searchOpen}
+          onClick={() => { if (searchOpen) search(""); setSearchOpen(!searchOpen); }}>
+          {searchOpen ? <Close /> : <Search />}
+        </button>
+      </div>
 
-        {/* Filter Toggles */}
-        <Box display="flex" justifyContent="center" marginBottom="1rem">
-          <ButtonGroup variant="contained">
-            <Button
-              onClick={() => setFilterStatus("all")}
-              color={filterStatus === "all" ? "primary" : "inherit"}
-            >
-              All
-            </Button>
-            <Button
-              onClick={() => setFilterStatus("in-progress")}
-              color={filterStatus === "in-progress" ? "primary" : "inherit"}
-              disabled={inProgressCount === 0} // Disable if no in-progress tasks
-              sx={{
-                opacity: inProgressCount === 0 ? 0.5 : 1, // Grey out if no in-progress tasks
-              }}
-            >
-              In Progress
-            </Button>
-            <Button
-              onClick={() => setFilterStatus("completed")}
-              color={filterStatus === "completed" ? "primary" : "inherit"}
-              disabled={completedCount === 0} // Disable if no completed tasks
-              sx={{
-                opacity: completedCount === 0 ? 0.5 : 1, // Grey out if no completed tasks
-              }}
-            >
-              Completed
-            </Button>
-          </ButtonGroup>
-        </Box>
+      <form className="todo-add" onSubmit={event => { event.preventDefault(); state.addTodo(); }}>
+        <input aria-label="New task" placeholder="Add a new task" value={state.input}
+          onChange={event => state.setInput(event.target.value)} />
+        <button><Add fontSize="small" /> Add</button>
+      </form>
 
-        {/* Add Todo Component */}
-        <AddTodo input={input} onInputChange={setInput} onAddTodo={addTodo} />
-        {/* Search Bar */}
-        {isSearchVisible && (
-          <Box marginBottom="0.5rem">
-            <TextField
-              fullWidth
-              variant="outlined"
-              placeholder="Search tasks..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              size="small" // Smaller text field
-              style={{ marginBottom: "0.5rem" }} // Reduced margin
-            />
-          </Box>
-        )}
-        {/* Todo List Component */}
-        <TodoList
-          todos={currentTodos}
-          editingIndex={editingIndex}
-          editText={editText}
-          onToggleComplete={toggleTodo}
-          onDelete={deleteTodo}
-          onStartEditing={startEditing}
-          onSaveEdit={saveEdit}
-          onEditTextChange={setEditText}
-        />
+      {searchOpen && (
+        <input autoFocus type="search" aria-label="Search tasks" placeholder="Search tasks"
+          value={state.searchQuery} onChange={event => search(event.target.value)} />
+      )}
+      <div role="group" aria-label="Filter tasks" className="todo-filters">
+        {filters.map(([id, label, count]) => (
+          <button key={id} aria-pressed={state.filterStatus === id}
+            onClick={() => { state.setFilterStatus(id); setPage(1); }}>
+            {label} <span>{count}</span>
+          </button>
+        ))}
+      </div>
 
-        {/* Pagination Controls */}
-        <Box display="flex" justifyContent="center" marginTop="1rem">
-          <Pagination
-            count={totalPages}
-            page={currentPage}
-            onChange={(event, page) => paginate(page)}
-            color="primary"
-          />
-        </Box>
-      </Container>
-
-      {/* Snackbar Component */}
-      <CustomSnackbar
-        open={snackbarOpen}
-        message={snackbarMessage}
-        severity={snackbarSeverity}
-        onClose={() => setSnackbarOpen(false)}
-      />
-    </Box>
+      {visible.length ? (
+        <ul className="todo-list">
+          {visible.map(task => <TodoItem key={task.id} task={task} state={state} />)}
+        </ul>
+      ) : (
+        <div className="todo-empty">
+          <CheckList fontSize="large" />
+          <p>{todos.length ? "No matching tasks" : "Add your first task above"}</p>
+          {!!todos.length && <button onClick={() => {
+            state.setFilterStatus("all");
+            search("");
+          }}>Show all tasks</button>}
+        </div>
+      )}
+      {pages > 1 && (
+        <Pagination count={pages} page={currentPage} onChange={(_, page) => setPage(page)}
+          siblingCount={0} size="small" color="primary" />
+      )}
+      <div role="status" className={notice?.error ? "todo-feedback is-error" : "todo-feedback"}>
+        {notice?.text}
+        {notice && <button aria-label="Dismiss" onClick={() => state.setNotice(null)}><Close fontSize="small" /></button>}
+      </div>
+    </section>
   );
-};
-
-export default App;
+}

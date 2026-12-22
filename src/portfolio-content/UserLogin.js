@@ -1,40 +1,80 @@
-import React, { useState, useEffect } from "react";
-import {
-  Box,
-  Card,
-  CardContent,
-  TextField,
-  Button,
-  Typography,
-  Tab,
-  Tabs,
-  Alert,
-  Snackbar,
-  Avatar,
-  List,
-  ListItem,
-  ListItemAvatar,
-  ListItemText,
-  IconButton,
-  Divider,
-  Grid,
-  Paper,
-  Chip,
-} from "@mui/material";
-import PersonIcon from "@mui/icons-material/Person";
-import LoginIcon from "@mui/icons-material/Login";
-import PersonAddIcon from "@mui/icons-material/PersonAdd";
-import DeleteIcon from "@mui/icons-material/Delete";
-import LogoutIcon from "@mui/icons-material/Logout";
-import WbSunnyIcon from "@mui/icons-material/WbSunny";
-import ThermostatIcon from "@mui/icons-material/Thermostat";
-import OpacityIcon from "@mui/icons-material/Opacity";
-import VisibilityIcon from "@mui/icons-material/Visibility";
-import AirIcon from "@mui/icons-material/Air";
-import CompressIcon from "@mui/icons-material/Compress";
-import LocationOnIcon from "@mui/icons-material/LocationOn";
+import React, { useEffect, useState } from "react";
+import { Alert, Box, Button, Card, IconButton, Snackbar, Tab, Tabs, TextField } from "@mui/material";
+import Delete from "@mui/icons-material/DeleteOutlineRounded";
+import Refresh from "@mui/icons-material/RefreshRounded";
+import Locate from "@mui/icons-material/MyLocationRounded";
+import useWeather from "../dashboard/Weather";
 
-const UserLogin = () => {
+const directions = "N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW".split(" ");
+const heading = { fontSize: 22, fontWeight: 680, letterSpacing: "-.04em", m: 0 };
+const textButton = { color: "var(--active)", minHeight: 44 };
+
+function Conditions({ btnSound }) {
+  const { reading, coords, locate, locating, locationError, refresh, loading, failed } = useWeather();
+  const { humidity, pressure, windSpeed, windDirection, visibility, sunrise, sunset } = reading || {};
+  const direction = directions[Math.round(windDirection / 22.5) % 16];
+  const details = [
+    ["Humidity", humidity, "%"],
+    ["Pressure", pressure, " hPa"],
+    ["Wind", windSpeed, " mph " + (direction || "")],
+    ["Visibility", visibility, " km"],
+    ["Sunrise", sunrise, ""],
+    ["Sunset", sunset, ""],
+  ];
+
+  return (
+    <Card component="section" sx={{ p: { xs: 2.5, sm: 4 }, minWidth: 0 }}>
+      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 1 }}>
+        <Box component="h2" sx={heading}>Weather</Box>
+        <Button startIcon={<Refresh />} disabled={loading || locating}
+          onClick={() => { btnSound(); refresh(); }} sx={textButton}>
+          {loading ? "Loading" : "Refresh"}
+        </Button>
+      </Box>
+      {failed && <p role="status">Weather unavailable. Try refreshing in a moment.</p>}
+      {reading && (
+        <>
+          <Box sx={{ display: "flex", gap: 1.5, alignItems: "center", my: 2, flexWrap: "wrap" }}>
+            <Box sx={{ display: "flex", alignItems: "center", fontSize: 42, fontWeight: 660, letterSpacing: "-.055em" }}>
+              {reading.icon && <img src={`https://openweathermap.org/img/wn/${reading.icon}@2x.png`}
+                alt="" width="60" height="60" />}
+              {reading.temp}°F
+            </Box>
+            <div>
+              <strong>{[reading.city, reading.country].filter(Boolean).join(", ")}</strong>
+              <Box sx={{ color: "text.secondary", fontSize: 14, "&::first-letter": { textTransform: "uppercase" } }}>
+                {reading.description}
+                {Number.isFinite(reading.feelsLike) && " · Feels like " + reading.feelsLike + "°F"}
+              </Box>
+            </div>
+          </Box>
+          <Box component="dl" sx={{
+            display: "grid", gridTemplateColumns: { xs: "1fr 1fr", sm: "repeat(3, 1fr)" },
+            gap: 2, mt: 3, mb: 0, pt: 2.5, borderTop: "1px solid var(--edge)",
+            "& dt": { fontSize: 13, color: "text.secondary" },
+            "& dd": { m: 0, fontWeight: 610 },
+          }}>
+            {details.map(([label, value, unit]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value == null || Number.isNaN(value) ? "Unavailable" : value + unit}</dd>
+              </div>
+            ))}
+          </Box>
+        </>
+      )}
+      {locate && !coords && (
+        <Button sx={{ ...textButton, mt: 2 }} startIcon={<Locate />} disabled={locating}
+          onClick={() => { btnSound(); locate(); }}>
+          {locating ? "Locating…" : "Use my location"}
+        </Button>
+      )}
+      {locationError && !coords && <div role="status">Location unavailable. Showing New York.</div>}
+    </Card>
+  );
+}
+
+const UserLogin = ({ btnSound }) => {
   const [tabValue, setTabValue] = useState(0);
   const [loginForm, setLoginForm] = useState({ username: "", password: "" });
   const [registerForm, setRegisterForm] = useState({
@@ -42,49 +82,14 @@ const UserLogin = () => {
     password: "",
     confirmPassword: "",
   });
-  const [users, setUsers] = useState([]);
-  const [currentUser, setCurrentUser] = useState(null);
-  const [alert, setAlert] = useState({
-    open: false,
-    message: "",
-    severity: "info",
-  });
+  const [users, setUsers] = useState(() => JSON.parse(localStorage.getItem("portfolioUsers")) || []);
+  const [currentUser, setCurrentUser] = useState(() => JSON.parse(localStorage.getItem("portfolioCurrentUser")));
+  const [alert, setAlert] = useState({ open: false, message: "", severity: "info" });
 
-  // Weather state
-  const [weather, setWeather] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [weatherError, setWeatherError] = useState(null);
-
-  const apiKey = "2efac6464a3c82a53742c450a59a383d";
-  // Load users and current user from localStorage on component mount
-  useEffect(() => {
-    const storedUsers = localStorage.getItem("portfolioUsers");
-    const storedCurrentUser = localStorage.getItem("portfolioCurrentUser");
-
-    if (storedUsers) {
-      setUsers(JSON.parse(storedUsers));
-    }
-
-    if (storedCurrentUser) {
-      setCurrentUser(JSON.parse(storedCurrentUser));
-      // Fetch weather when user is logged in
-      fetchWeatherData();
-    }
-  }, []);
-
-  // Fetch weather when user logs in
-  useEffect(() => {
-    if (currentUser) {
-      fetchWeatherData();
-    }
-  }, [currentUser]);
-
-  // Save users to localStorage whenever users state changes
   useEffect(() => {
     localStorage.setItem("portfolioUsers", JSON.stringify(users));
   }, [users]);
 
-  // Save current user to localStorage whenever currentUser state changes
   useEffect(() => {
     if (currentUser) {
       localStorage.setItem("portfolioCurrentUser", JSON.stringify(currentUser));
@@ -92,93 +97,9 @@ const UserLogin = () => {
       localStorage.removeItem("portfolioCurrentUser");
     }
   }, [currentUser]);
+
   const showAlert = (message, severity = "info") => {
     setAlert({ open: true, message, severity });
-  };
-
-  // Weather functions
-  const fetchWeatherData = () => {
-    setLoading(true);
-    setWeatherError(null);
-
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const { latitude, longitude } = position.coords;
-          fetchWeatherByCoords(latitude, longitude);
-        },
-        (error) => {
-          console.error("Geolocation error:", error);
-          // Fallback to NYC coordinates
-          fetchWeatherByCoords(40.7127837, -74.0059413);
-          setWeatherError(
-            "Using default location (NYC) - Location access denied"
-          );
-        }
-      );
-    } else {
-      // Fallback to NYC coordinates
-      fetchWeatherByCoords(40.7127837, -74.0059413);
-      setWeatherError(
-        "Geolocation not supported - Using default location (NYC)"
-      );
-    }
-  };
-
-  const fetchWeatherByCoords = async (lat, lon) => {
-    try {
-      const response = await fetch(
-        `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=imperial`
-      );
-
-      if (!response.ok) {
-        throw new Error("Weather data not available");
-      }
-
-      const data = await response.json();
-      setWeather({
-        city: data.name,
-        country: data.sys.country,
-        temp: Math.round(data.main.temp),
-        feelsLike: Math.round(data.main.feels_like),
-        humidity: data.main.humidity,
-        pressure: data.main.pressure,
-        visibility: Math.round(data.visibility / 1000), // Convert to km
-        windSpeed: Math.round(data.wind.speed),
-        windDirection: data.wind.deg,
-        description: data.weather[0].description,
-        icon: data.weather[0].icon,
-        sunrise: new Date(data.sys.sunrise * 1000).toLocaleTimeString(),
-        sunset: new Date(data.sys.sunset * 1000).toLocaleTimeString(),
-      });
-    } catch (error) {
-      console.error("Error fetching weather:", error);
-      setWeatherError("Failed to load weather data");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const getWindDirection = (degrees) => {
-    const directions = [
-      "N",
-      "NNE",
-      "NE",
-      "ENE",
-      "E",
-      "ESE",
-      "SE",
-      "SSE",
-      "S",
-      "SSW",
-      "SW",
-      "WSW",
-      "W",
-      "WNW",
-      "NW",
-      "NNW",
-    ];
-    return directions[Math.round(degrees / 22.5) % 16];
   };
 
   const handleTabChange = (event, newValue) => {
@@ -206,8 +127,6 @@ const UserLogin = () => {
       setCurrentUser(adminUser);
       showAlert(`Welcome back, Admin!`, "success");
       setLoginForm({ username: "", password: "" });
-      // Fetch weather data on successful login
-      fetchWeatherData();
       return;
     }
 
@@ -220,8 +139,6 @@ const UserLogin = () => {
       setCurrentUser(user);
       showAlert(`Welcome back, ${user.username}!`, "success");
       setLoginForm({ username: "", password: "" });
-      // Fetch weather data on successful login
-      fetchWeatherData();
     } else {
       showAlert("Invalid username or password", "error");
     }
@@ -285,505 +202,98 @@ const UserLogin = () => {
   const handleCloseAlert = () => {
     setAlert({ ...alert, open: false });
   };
-  if (currentUser) {
-    return (
-      <Box sx={{ maxWidth: 800, mx: "auto", mt: 4, p: 2 }}>
-        <Card sx={{ borderRadius: 3, boxShadow: 3, mb: 3 }}>
-          <CardContent>
-            <Box sx={{ display: "flex", alignItems: "center", mb: 3 }}>
-              <Avatar sx={{ bgcolor: "primary.main", mr: 2 }}>
-                <PersonIcon />
-              </Avatar>
-              <Box sx={{ flex: 1 }}>
-                <Typography variant="h5" color="primary">
-                  Welcome, {currentUser.username}!
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Account created:{" "}
-                  {new Date(currentUser.createdAt).toLocaleDateString()}
-                </Typography>
-              </Box>
-              <Button
-                variant="outlined"
-                startIcon={<LogoutIcon />}
-                onClick={handleLogout}
-                color="error"
-              >
-                Logout
-              </Button>
-            </Box>
-          </CardContent>
-        </Card>
 
-        {/* Weather Card */}
-        <Card sx={{ borderRadius: 3, boxShadow: 3, mb: 3 }}>
-          <CardContent>
-            <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
-              <WbSunnyIcon sx={{ mr: 1, color: "primary.main" }} />
-              <Typography variant="h6" color="primary">
-                Current Weather
-              </Typography>
-            </Box>
-
-            {loading && (
-              <Typography
-                variant="body2"
-                color="text.secondary"
-                sx={{ textAlign: "center", py: 2 }}
-              >
-                Loading weather data...
-              </Typography>
-            )}
-
-            {weatherError && (
-              <Alert severity="warning" sx={{ mb: 2 }}>
-                {weatherError}
-              </Alert>
-            )}
-
-            {weather && (
-              <Grid container spacing={2}>
-                {/* Main Weather Info */}
-                <Grid item xs={12} md={6}>
-                  <Paper
-                    sx={{
-                      p: 2,
-                      height: "100%",
-                      background:
-                        "linear-gradient(45deg, #2196F3 30%, #21CBF3 90%)",
-                    }}
-                  >
-                    <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
-                      <Avatar
-                        src={`https://openweathermap.org/img/wn/${weather.icon}@2x.png`}
-                        sx={{ width: 60, height: 60, mr: 2 }}
-                      />
-                      <Box>
-                        <Typography
-                          variant="h4"
-                          sx={{ color: "white", fontWeight: "bold" }}
-                        >
-                          {weather.temp}°F
-                        </Typography>
-                        <Typography
-                          variant="body1"
-                          sx={{ color: "white", textTransform: "capitalize" }}
-                        >
-                          {weather.description}
-                        </Typography>
-                      </Box>
-                    </Box>
-                    <Box
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        color: "white",
-                      }}
-                    >
-                      <LocationOnIcon sx={{ mr: 1, fontSize: 20 }} />
-                      <Typography variant="body1">
-                        {weather.city}, {weather.country}
-                      </Typography>
-                    </Box>
-                    <Typography
-                      variant="body2"
-                      sx={{ color: "rgba(255,255,255,0.8)", mt: 1 }}
-                    >
-                      Feels like {weather.feelsLike}°F
-                    </Typography>
-                  </Paper>
-                </Grid>
-
-                {/* Weather Details */}
-                <Grid item xs={12} md={6}>
-                  <Paper sx={{ p: 2, height: "100%" }}>
-                    <Typography variant="h6" gutterBottom>
-                      Weather Details
-                    </Typography>
-                    <Grid container spacing={1}>
-                      <Grid item xs={6}>
-                        <Box
-                          sx={{ display: "flex", alignItems: "center", mb: 1 }}
-                        >
-                          <OpacityIcon
-                            sx={{ mr: 1, color: "info.main", fontSize: 20 }}
-                          />
-                          <Box>
-                            <Typography
-                              variant="caption"
-                              color="text.secondary"
-                            >
-                              Humidity
-                            </Typography>
-                            <Typography variant="body2" fontWeight="bold">
-                              {weather.humidity}%
-                            </Typography>
-                          </Box>
-                        </Box>
-                      </Grid>
-                      <Grid item xs={6}>
-                        <Box
-                          sx={{ display: "flex", alignItems: "center", mb: 1 }}
-                        >
-                          <CompressIcon
-                            sx={{ mr: 1, color: "warning.main", fontSize: 20 }}
-                          />
-                          <Box>
-                            <Typography
-                              variant="caption"
-                              color="text.secondary"
-                            >
-                              Pressure
-                            </Typography>
-                            <Typography variant="body2" fontWeight="bold">
-                              {weather.pressure} hPa
-                            </Typography>
-                          </Box>
-                        </Box>
-                      </Grid>
-                      <Grid item xs={6}>
-                        <Box
-                          sx={{ display: "flex", alignItems: "center", mb: 1 }}
-                        >
-                          <AirIcon
-                            sx={{ mr: 1, color: "success.main", fontSize: 20 }}
-                          />
-                          <Box>
-                            <Typography
-                              variant="caption"
-                              color="text.secondary"
-                            >
-                              Wind
-                            </Typography>
-                            <Typography variant="body2" fontWeight="bold">
-                              {weather.windSpeed} mph{" "}
-                              {getWindDirection(weather.windDirection)}
-                            </Typography>
-                          </Box>
-                        </Box>
-                      </Grid>
-                      <Grid item xs={6}>
-                        <Box
-                          sx={{ display: "flex", alignItems: "center", mb: 1 }}
-                        >
-                          <VisibilityIcon
-                            sx={{ mr: 1, color: "error.main", fontSize: 20 }}
-                          />
-                          <Box>
-                            <Typography
-                              variant="caption"
-                              color="text.secondary"
-                            >
-                              Visibility
-                            </Typography>
-                            <Typography variant="body2" fontWeight="bold">
-                              {weather.visibility} km
-                            </Typography>
-                          </Box>
-                        </Box>
-                      </Grid>
-                    </Grid>
-                  </Paper>
-                </Grid>
-
-                {/* Sun Times */}
-                <Grid item xs={12}>
-                  <Paper sx={{ p: 2 }}>
-                    <Typography variant="h6" gutterBottom>
-                      Sun Times
-                    </Typography>
-                    <Box sx={{ display: "flex", gap: 4 }}>
-                      <Chip
-                        icon={<WbSunnyIcon />}
-                        label={`Sunrise: ${weather.sunrise}`}
-                        variant="outlined"
-                        color="warning"
-                      />
-                      <Chip
-                        icon={<WbSunnyIcon />}
-                        label={`Sunset: ${weather.sunset}`}
-                        variant="outlined"
-                        color="error"
-                      />
-                    </Box>
-                  </Paper>
-                </Grid>
-              </Grid>
-            )}
-
-            <Box sx={{ mt: 2, textAlign: "center" }}>
-              <Button
-                variant="outlined"
-                size="small"
-                onClick={fetchWeatherData}
-                disabled={loading}
-              >
-                Refresh Weather
-              </Button>
-            </Box>
-          </CardContent>
-        </Card>
-
-        {/* Users List Card */}
-        <Card sx={{ borderRadius: 3, boxShadow: 3 }}>
-          <CardContent>
-            <Divider sx={{ my: 2 }} />
-
-            <Typography variant="h6" gutterBottom>
-              All Registered Users ({users.length})
-            </Typography>
-
-            {users.length === 0 ? (
-              <Typography
-                variant="body2"
-                color="text.secondary"
-                sx={{ textAlign: "center", py: 2 }}
-              >
-                No users registered yet
-              </Typography>
-            ) : (
-              <List>
-                {users.map((user) => (
-                  <ListItem
-                    key={user.id}
-                    secondaryAction={
-                      <IconButton
-                        edge="end"
-                        aria-label="delete"
-                        onClick={() => handleDeleteUser(user.id)}
-                        color="error"
-                      >
-                        <DeleteIcon />
-                      </IconButton>
-                    }
-                  >
-                    <ListItemAvatar>
-                      <Avatar
-                        sx={{
-                          bgcolor:
-                            user.id === currentUser.id
-                              ? "primary.main"
-                              : "grey.400",
-                        }}
-                      >
-                        <PersonIcon />
-                      </Avatar>
-                    </ListItemAvatar>
-                    <ListItemText
-                      primary={user.username}
-                      secondary={`Created: ${new Date(
-                        user.createdAt
-                      ).toLocaleDateString()}`}
-                    />
-                    {user.id === currentUser.id && (
-                      <Typography
-                        variant="caption"
-                        color="primary"
-                        sx={{ mr: 1 }}
-                      >
-                        (Current User)
-                      </Typography>
-                    )}
-                  </ListItem>
-                ))}
-              </List>
-            )}
-          </CardContent>
-        </Card>
-
-        <Snackbar
-          open={alert.open}
-          autoHideDuration={4000}
-          onClose={handleCloseAlert}
-          anchorOrigin={{ vertical: "top", horizontal: "center" }}
-        >
-          <Alert onClose={handleCloseAlert} severity={alert.severity}>
-            {alert.message}
-          </Alert>
-        </Snackbar>
-      </Box>
-    );
-  }
+  const register = tabValue === 1;
+  const form = register ? registerForm : loginForm;
+  const setForm = register ? setRegisterForm : setLoginForm;
+  const change = event => setForm({ ...form, [event.target.name]: event.target.value });
 
   return (
-    <Box sx={{ maxWidth: 500, mx: "auto", mt: 4, p: 2 }}>
-      <Card sx={{ borderRadius: 3, boxShadow: 3 }}>
-        {" "}
-        <CardContent>
-          {" "}
-          <Typography variant="h4" align="center" color="primary" gutterBottom>
-            Weather Details Login
-          </Typography>
-          <Typography
-            variant="subtitle1"
-            align="center"
-            color="text.secondary"
-            sx={{ mb: 2 }}
-          >
-            Your Personal Weather & User Management Portal
-          </Typography>
-          <Alert severity="info" sx={{ mb: 3 }}>
-            <Typography variant="body2" sx={{ mb: 1 }}>
-              <strong>Quick Start:</strong> Use credentials{" "}
-              <strong>admin / admin</strong> for instant access
-            </Typography>
-            <Typography variant="body2">
-              Login to view detailed weather information including temperature,
-              humidity, wind speed, and more!
-            </Typography>
-          </Alert>
-          <Tabs
-            value={tabValue}
-            onChange={handleTabChange}
-            centered
-            sx={{ mb: 3 }}
-          >
-            <Tab icon={<LoginIcon />} label="Login" />
-            <Tab icon={<PersonAddIcon />} label="Register" />
-          </Tabs>
-          {tabValue === 0 && (
-            <Box component="form" onSubmit={handleLogin}>
-              <Typography variant="h6" gutterBottom>
-                Login to Your Account
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                💡 <strong>Tip:</strong> Try <code>admin</code> /{" "}
-                <code>admin</code> for demo access
-              </Typography>
-              <TextField
-                fullWidth
-                label="Username"
-                variant="outlined"
-                margin="normal"
-                value={loginForm.username}
-                onChange={(e) =>
-                  setLoginForm({ ...loginForm, username: e.target.value })
-                }
-                required
-                placeholder="Enter username (try: admin)"
-              />
-              <TextField
-                fullWidth
-                label="Password"
-                type="password"
-                variant="outlined"
-                margin="normal"
-                value={loginForm.password}
-                onChange={(e) =>
-                  setLoginForm({ ...loginForm, password: e.target.value })
-                }
-                required
-                placeholder="Enter password (try: admin)"
-              />
-              <Button
-                type="submit"
-                fullWidth
-                variant="contained"
-                sx={{ mt: 3, mb: 2 }}
-                startIcon={<LoginIcon />}
-              >
-                Login & See Weather
-              </Button>
+    <Box sx={{ "& h1": { m: 0 }, "& p": { color: "text.secondary" }, overflowWrap: "anywhere" }}>
+      <Box className="work-intro" sx={{ flexWrap: "wrap", gap: 2, mb: 3.5 }}>
+        <h1>Weather<span>.</span></h1>
+        {currentUser && (
+          <Button variant="outlined" onClick={() => { btnSound(); handleLogout(); }} sx={textButton}>
+            Log out
+          </Button>
+        )}
+      </Box>
+      {currentUser ? (
+        <Box sx={{
+          display: "grid", gridTemplateColumns: { xs: "1fr", md: "1.5fr 1fr" },
+          alignItems: "start", gap: 3,
+        }}>
+          <Conditions btnSound={btnSound} />
+          <Box component="section" sx={{ minWidth: 0, py: { md: 2 } }}>
+            <Box component="h2" sx={heading}>Welcome, {currentUser.username}</Box>
+            <Box component="p" sx={{ mt: 0.5, mb: 3, fontSize: 14 }}>
+              Account created {new Date(currentUser.createdAt).toLocaleDateString()}
             </Box>
-          )}
-          {tabValue === 1 && (
-            <Box component="form" onSubmit={handleRegister}>
-              <Typography variant="h6" gutterBottom>
-                Create New Account
-              </Typography>
-              <TextField
-                fullWidth
-                label="Username"
-                variant="outlined"
-                margin="normal"
-                value={registerForm.username}
-                onChange={(e) =>
-                  setRegisterForm({ ...registerForm, username: e.target.value })
-                }
-                required
-              />
-              <TextField
-                fullWidth
-                label="Password"
-                type="password"
-                variant="outlined"
-                margin="normal"
-                value={registerForm.password}
-                onChange={(e) =>
-                  setRegisterForm({ ...registerForm, password: e.target.value })
-                }
-                required
-                helperText="Minimum 4 characters"
-              />
-              <TextField
-                fullWidth
-                label="Confirm Password"
-                type="password"
-                variant="outlined"
-                margin="normal"
-                value={registerForm.confirmPassword}
-                onChange={(e) =>
-                  setRegisterForm({
-                    ...registerForm,
-                    confirmPassword: e.target.value,
-                  })
-                }
-                required
-              />
-              <Button
-                type="submit"
-                fullWidth
-                variant="contained"
-                sx={{ mt: 3, mb: 2 }}
-                startIcon={<PersonAddIcon />}
-              >
-                Register
-              </Button>
+            <strong>Local accounts ({users.length})</strong>
+            {!users.length && <p>No accounts registered in this browser.</p>}
+            <Box component="ul" sx={{ listStyle: "none", p: 0, mt: 1 }}>
+              {users.map(user => (
+                <Box component="li" key={user.id} sx={{
+                  display: "flex", alignItems: "center", justifyContent: "space-between",
+                  py: 1.25, borderTop: "1px solid var(--edge)",
+                }}>
+                  <div>
+                    {user.username}{user.id === currentUser.id && " (you)"}
+                    <Box sx={{ fontSize: 13, color: "text.secondary" }}>
+                      Created {new Date(user.createdAt).toLocaleDateString()}
+                    </Box>
+                  </div>
+                  <IconButton aria-label={"Delete " + user.username} color="error"
+                    onClick={() => { btnSound(); handleDeleteUser(user.id); }}>
+                    <Delete />
+                  </IconButton>
+                </Box>
+              ))}
             </Box>
-          )}{" "}
-          {users.length > 0 && (
-            <Box sx={{ mt: 3, p: 2, bgcolor: "grey.50", borderRadius: 1 }}>
-              <Typography variant="subtitle2" color="text.secondary">
-                Registered Users: {users.length}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Data is stored in your browser's local storage
-              </Typography>
-            </Box>
-          )}
-          <Box
-            sx={{
-              mt: 3,
-              p: 2,
-              bgcolor: "primary.50",
-              borderRadius: 1,
-              border: "1px solid",
-              borderColor: "primary.200",
-            }}
-          >
-            <Typography
-              variant="caption"
-              color="primary.main"
-              sx={{ fontWeight: "bold", display: "block", mb: 1 }}
-            >
-              🌤️ Weather Feature Preview:
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              After logging in, you'll see current weather conditions,
-              temperature, humidity, wind speed, pressure, and sunrise/sunset
-              times for your location!
-            </Typography>
           </Box>
-        </CardContent>
-      </Card>
-
-      <Snackbar
-        open={alert.open}
-        autoHideDuration={4000}
-        onClose={handleCloseAlert}
-        anchorOrigin={{ vertical: "top", horizontal: "center" }}
-      >
-        <Alert onClose={handleCloseAlert} severity={alert.severity}>
+        </Box>
+      ) : (
+        <Box sx={{
+          display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr minmax(380px, 470px)" },
+          gap: { xs: 2, md: 6 }, alignItems: "start", maxWidth: 1040,
+        }}>
+          <Box sx={{ maxWidth: 480, "& p": { mt: 0, mb: 1.5 } }}>
+            <Box component="h2" sx={{ ...heading, mb: 1.5 }}>Try the weather demo</Box>
+            <p>Sign in to see local conditions, wind, visibility and sun times.</p>
+            <p>Use <strong>admin</strong> for both the username and password, or register a test account.</p>
+            <Box component="p" sx={{ fontSize: 14 }}>
+              This demo saves login details in your browser’s local storage. Never use a real password.
+            </Box>
+            {users.length > 0 && <small>Local accounts ({users.length})</small>}
+          </Box>
+          <Card sx={{ p: { xs: 2.5, sm: 4 }, pt: { xs: 1, sm: 1.5 }, minWidth: 0 }}>
+            <Tabs value={tabValue} onChange={handleTabChange} variant="fullWidth" aria-label="Demo account"
+              sx={{ borderBottom: "1px solid var(--edge)", "& .Mui-selected": { color: "var(--active)" } }}>
+              <Tab label="Sign in" id="sign-in" aria-controls="account-form" onClick={btnSound} />
+              <Tab label="Register" id="register" aria-controls="account-form" onClick={btnSound} />
+            </Tabs>
+            <div id="account-form" role="tabpanel" aria-labelledby={register ? "register" : "sign-in"}>
+              <Box component="form" onSubmit={register ? handleRegister : handleLogin}
+                autoComplete="off" sx={{ display: "grid", gap: 2.5, mt: 3 }}>
+                <TextField required label="Username" name="username" value={form.username} onChange={change} />
+                <TextField required label="Password" name="password" type="password" value={form.password}
+                  onChange={change} helperText={register ? "At least 4 characters" : null} />
+                {register && (
+                  <TextField required label="Confirm password" name="confirmPassword" type="password"
+                    value={registerForm.confirmPassword} onChange={change} />
+                )}
+                <Button variant="contained" type="submit" onClick={btnSound}
+                  sx={{ minHeight: 46, color: "white", bgcolor: "var(--active)" }}>
+                  {register ? "Create test account" : "View weather"}
+                </Button>
+              </Box>
+            </div>
+          </Card>
+        </Box>
+      )}
+      <Snackbar open={alert.open} autoHideDuration={4000} onClose={handleCloseAlert}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}>
+        <Alert onClose={() => { btnSound(); handleCloseAlert(); }} severity={alert.severity}>
           {alert.message}
         </Alert>
       </Snackbar>
