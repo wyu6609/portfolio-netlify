@@ -37,7 +37,9 @@ test("Anatomy Atlas matches the 3D project card pattern", () => {
   const [live, source] = within(card).getAllByRole("link");
   const image = within(card).getByRole("img", { name: /Anatomy Atlas/ });
 
-  expect(screen.getAllByRole("article")[0]).toBe(card);
+  expect(screen.getAllByRole("article").slice(0, 3).map(project =>
+    within(project).getByRole("heading", { level: 2 }).textContent
+  )).toEqual(["Pearl Garage", "Gunsmith", "Anatomy Atlas"]);
   expect(within(card).getByText("Explore interactive 3D human anatomy, separate cutaway layers, filter body systems, and replay motion studies.")).toBeInTheDocument();
   expect(image.getAttribute("src")).toContain("/anatomy.jpeg");
   expect(image).toHaveAttribute("width", "960");
