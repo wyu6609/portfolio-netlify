@@ -41,9 +41,9 @@ const cards = [
   },
   {
     title: "Pearl Garage",
-    description: "Track mileage, review service records, and see when my RAV4 Hybrid is due for its next visit.",
+    description: "Customize my RAV4 Hybrid in 3D, explore its parts in Exploded View, or take it for a spin in Free Drive.",
     img: process.env.PUBLIC_URL + "/pearl-garage-laptop.webp",
-    alt: "Pearl Garage dashboard on a MacBook showing a white Toyota RAV4 Hybrid and its next service",
+    alt: "Pearl Garage on a MacBook showing the body panels, wheels, and hybrid system of a RAV4 in Exploded View",
     link: "https://wyu6609.github.io/pearl-garage/",
     git: "https://github.com/wyu6609/pearl-garage",
   },
