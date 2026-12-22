@@ -9,8 +9,8 @@ import portrait from "../../images/avatar-will.webp";
 import "./Bio.css";
 
 const skills = [
-  [Server, "Backend", "Java, Spring Boot, Node.js, Ruby on Rails, SQL"],
-  [Code, "Frontend", "JavaScript, React, Material UI, Bootstrap"],
+  [Server, "Backend", "Java, Spring Boot, Node.js, SQL, LLM APIs, RAG pipelines"],
+  [Code, "Frontend", "JavaScript, React, TypeScript, Material UI, OpenAI API, streaming AI interfaces"],
   [Cloud, "Cloud & tools", "AWS, Git, CI/CD"],
 ];
 
@@ -19,12 +19,13 @@ export default function Bio({ btnSound }) {
     <div className="bio">
       <section className="bio-intro" aria-labelledby="bio-name">
         <div className="bio-copy">
-          <p className="bio-role">Full-stack developer</p>
+          <p className="bio-role">Engineer-led, AI-assisted</p>
           <h1 id="bio-name">William Yu<span>.</span></h1>
           <p className="bio-summary">
-            I’m a backend software engineer at <strong>JPMorgan Chase</strong>.
-            I build services with Java and Spring Boot on AWS. Outside work,
-            I make 3D simulations and games for the web.
+            I’m a backend software engineer at <strong>JPMorgan Chase</strong>,
+            building reliable services with Java and Spring Boot on AWS. I
+            create thoughtful AI-powered products, 3D simulations, and games
+            for the web.
           </p>
           <div className="bio-actions">
             <Link to="/projects">
