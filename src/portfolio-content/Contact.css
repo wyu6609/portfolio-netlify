@@ -45,6 +45,10 @@
 .contact-actions button:disabled { opacity: .65; cursor: wait; }
 .contact-actions button:enabled:hover { background-color: var(--active); }
 .contact-actions p { color: var(--muted); }
+.contact-receipt-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 @media(max-width:800px) {
   .contact-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
 }

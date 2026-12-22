@@ -1,4 +1,10 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitForElementToBeRemoved,
+  within,
+} from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { MemoryRouter } from "react-router-dom";
 import emailjs from "@emailjs/browser";
@@ -41,7 +47,7 @@ test("blog embeds only the video selected by the visitor", () => {
 test("contact keeps unsent messages and plays confirmation only after a successful retry", async () => {
   const play = jest.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
   emailjs.sendForm.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce({});
-  render(<Contact btnSound={jest.fn()} />);
+  render(<Contact />);
   const address = screen.getByRole("textbox", { name: "Your email" });
   const message = screen.getByRole("textbox", { name: "Message" });
   const submit = screen.getByRole("button", { name: "Send message" });
@@ -49,11 +55,19 @@ test("contact keeps unsent messages and plays confirmation only after a successf
   fireEvent.change(message, { target: { value: "Hello" } });
   fireEvent.click(submit);
   expect(submit).toBeDisabled();
-  expect(await screen.findByText(/try again/i)).toBeInTheDocument();
+  const failedReceipt = await screen.findByRole("dialog");
+  expect(failedReceipt).toHaveTextContent("Message was not sent.");
+  expect(failedReceipt).toHaveTextContent("test@example.com");
+  expect(failedReceipt).toHaveTextContent("Hello");
   expect(play).not.toHaveBeenCalled();
   expect(message).toHaveValue("Hello");
+  fireEvent.click(within(failedReceipt).getByRole("button", { name: "Close" }));
+  await waitForElementToBeRemoved(() => screen.queryByRole("dialog"));
   fireEvent.click(submit);
-  expect(await screen.findByText(/message sent/i)).toBeInTheDocument();
+  const sentReceipt = await screen.findByRole("dialog");
+  expect(sentReceipt).toHaveTextContent("Message sent successfully.");
+  expect(sentReceipt).toHaveTextContent("test@example.com");
+  expect(sentReceipt).toHaveTextContent("Hello");
   expect(message).toHaveValue("");
   expect(address).toHaveValue("");
   expect(play).toHaveBeenCalledTimes(1);
