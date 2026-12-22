@@ -59,19 +59,6 @@
   background: var(--ink);
   border-color: var(--ink);
 }
-.work-filter-app-jump {
-  min-height: 40px;
-  justify-content: flex-start;
-  margin-top: 5px;
-  padding: 8px 10px 0;
-  border-top: 1px solid var(--edge);
-  border-radius: 0;
-  color: var(--active);
-  font-size: 14px;
-  font-weight: 580;
-}
-.work-filter-app-jump:hover { text-decoration: underline; text-underline-offset: 3px; }
-.work-filter-app-jump .MuiSvgIcon-root { font-size: 18px; }
 .work-display { gap: 12px; }
 .work-search, .work-layout { background: white; height: 42px; border: 1px solid #dae0e9; border-radius: 10px; }
 .work-search { gap: 8px; padding: 0 8px 0 13px; width: clamp(210px, 19vw, 268px); color: #657286; }
@@ -163,22 +150,6 @@
 .work-empty > .MuiSvgIcon-root { font-size: 36px; color: var(--muted); }
 .work-empty h2 { margin: 12px 0 18px; font-size: 22px; letter-spacing: -.03em; }
 .work-empty button { font-size: 14px; font-weight: 580; color: var(--active); min-height: 44px; }
-.work-app-section { margin-top: 64px; padding-top: 30px; border-top: 1px solid var(--edge); }
-.work-app-section > h2 { margin-bottom: 18px; font-size: clamp(23px, 2.4vw, 30px); letter-spacing: -.045em; }
-.work-app-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.work-app-card {
-  min-height: 58px;
-  justify-content: flex-start;
-  padding: 12px 18px;
-  border: 1px solid var(--edge);
-  border-radius: 12px;
-  background: #fff;
-  color: #465166;
-  font-size: 14px;
-  font-weight: 600;
-  transition: color .16s, border-color .16s, background-color .16s;
-}
-.work-app-card:hover { border-color: var(--accent); color: var(--active); background: #fff; }
 @media(max-width:1130px) {
   .work-body { padding: 19px 18px 12px; }
   .work-actions { gap: 13px; }
@@ -203,9 +174,6 @@
 }
 @media(max-width:680px) {
   .work-tools { margin: 19px 0 20px; }
-  .work-app-section { margin-top: 46px; padding-top: 24px; }
-  .work-app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-  .work-app-card { min-height: 54px; padding-inline: 14px; }
   .work-search input { font-size: 16px; }
   .work-results.is-grid { grid-template-columns: minmax(0,1fr); }
   .work-body { padding: 20px 20px 12px; }

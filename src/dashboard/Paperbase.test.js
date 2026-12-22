@@ -62,7 +62,7 @@ test("site navigation keeps the clock, weather, theme and click sound across pag
   expect(screen.getByRole("button", { name: "Pink" })).toHaveAttribute("aria-pressed", "true");
   const header = screen.getByRole("banner");
   fireEvent.click(screen.getByRole("link", { name: "View projects" }));
-  expect(screen.getAllByRole("article")).toHaveLength(20);
+  expect(screen.getAllByRole("article")).toHaveLength(18);
   expect(screen.getByRole("main")).toHaveFocus();
   expect(screen.getByRole("banner")).toBe(header);
   expect(global.fetch).toHaveBeenCalledTimes(1);
@@ -79,11 +79,9 @@ test("site navigation keeps the clock, weather, theme and click sound across pag
 
 test("direct project links and keyboard menus restore focus and close on outside interaction", async () => {
   await setup("/projects/");
-  expect(screen.getAllByRole("article")).toHaveLength(20);
+  expect(screen.getAllByRole("article")).toHaveLength(18);
   expect(screen.queryByRole("button", { name: "Apps" })).not.toBeInTheDocument();
-  const appSection = screen.getByRole("region", { name: "Web apps" });
-  const app = within(appSection).getByRole("link", { name: "2048" });
-  expect(app).toHaveAttribute("href", "/2048");
+  expect(screen.queryByRole("region", { name: "Web apps" })).not.toBeInTheDocument();
   const weather = screen.getByRole("button", { name: /Weather, New York/ });
   fireEvent.click(weather);
   expect(weather).toHaveAttribute("aria-expanded", "true");

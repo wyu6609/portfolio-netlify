@@ -15,7 +15,7 @@ function setup() {
 test("preserves all projects, featured destinations and independent source links", () => {
   setup();
   const cards = screen.getAllByRole("article");
-  expect(cards).toHaveLength(20);
+  expect(cards).toHaveLength(18);
   [["Gunsmith", "gunsmith"], ["Pearl Garage", "pearl-garage"]].forEach(([title, slug]) => {
     const card = screen.getByRole("heading", { name: title }).closest("article");
     const [live, source] = within(card).getAllByRole("link");
@@ -23,8 +23,8 @@ test("preserves all projects, featured destinations and independent source links
     expect(source).toHaveAttribute("href", "https://github.com/wyu6609/" + slug);
   });
   expect(screen.getAllByText("Demo offline")).toHaveLength(4);
-  expect(screen.getAllByText("Live demo")).toHaveLength(16);
-  expect(screen.getAllByText("GitHub")).toHaveLength(20);
+  expect(screen.getAllByText("Live demo")).toHaveLength(14);
+  expect(screen.getAllByText("GitHub")).toHaveLength(18);
   const archived = screen.getByRole("heading", { name: "Dream." }).closest("article");
   expect(within(archived).getByText("Video")).toHaveAttribute("href", "https://youtu.be/bSJZU5kbhbM");
   expect(within(archived).getByText("GitHub")).toHaveAttribute("href", "https://github.com/wyu6609/Dream.");
@@ -60,28 +60,17 @@ test("category filters open as a menu and apply the selected category", () => {
   expect(games).toHaveAttribute("aria-pressed", "false");
   fireEvent.click(games);
   expect(screen.getByRole("button", { name: "Filter by category, current: Games" })).toHaveAttribute("aria-expanded", "false");
-  expect(screen.getAllByRole("article")).toHaveLength(3);
+  expect(screen.getAllByRole("article")).toHaveLength(2);
 });
 
-test("site apps are presented as compact name-only cards", () => {
+test("projects page omits app links and the app filter-menu shortcut", () => {
   setup();
-  const section = screen.getByRole("region", { name: "Web apps" });
   fireEvent.click(screen.getByRole("button", { name: "Filter by category, current: All" }));
-  expect(screen.getByRole("link", { name: "Jump to Web apps" })).toHaveAttribute("href", "#work-apps");
-  expect(section).toHaveAttribute("id", "work-apps");
-  const appLinks = within(section).getAllByRole("link");
-  expect(appLinks).toHaveLength(6);
-  [
-    ["2048", "/2048"],
-    ["Todo", "/Todo"],
-    ["Fragments", "/fragments"],
-    ["QR code generator", "/qr-code"],
-    ["Device diagnostics", "/device-diagnostics"],
-    ["Weather login", "/login"],
-  ].forEach(([name, path]) => {
-    expect(within(section).getByRole("link", { name })).toHaveAttribute("href", path);
-  });
-  expect(within(section).queryByRole("img")).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Jump to Web apps" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("region", { name: "Web apps" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("heading", { name: "2048" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("heading", { name: "Todo" })).not.toBeInTheDocument();
+  expect(screen.getAllByRole("article")).toHaveLength(18);
 });
 
 test("project card CTA links do not play button sounds", () => {
@@ -116,7 +105,7 @@ test("search, categories and layout work together and the empty state resets the
   click("Show all projects");
   expect(input).toHaveFocus();
   expect(input).toHaveValue("");
-  expect(screen.getAllByRole("article")).toHaveLength(20);
+  expect(screen.getAllByRole("article")).toHaveLength(18);
   fireEvent.change(input, { target: { value: "pokedex" } });
   expect(screen.getAllByRole("article")).toHaveLength(2);
 });

@@ -12,9 +12,7 @@ import AI from "@mui/icons-material/AutoAwesomeOutlined";
 import Web from "@mui/icons-material/LanguageRounded";
 import Play from "@mui/icons-material/PlayCircleOutlineRounded";
 import Down from "@mui/icons-material/KeyboardArrowDownRounded";
-import { Link } from "react-router-dom";
 import { projects } from "./projectData";
-import { apps } from "../dashboard/Apps";
 import "./Project.css";
 
 const external = { target: "_blank", rel: "noopener noreferrer" };
@@ -131,10 +129,6 @@ export default function Projects({ btnSound }) {
                 </button>
               ))}
             </div>
-            <a className="work-filter-app-jump" href="#work-apps" aria-label="Jump to Web apps"
-              onClick={() => setFilterOpen(false)}>
-              Jump to Web apps
-            </a>
           </div>
         </div>
         <div className="work-display">
@@ -166,14 +160,6 @@ export default function Projects({ btnSound }) {
           <button type="button" onClick={() => { setCategory("All"); clearSearch(); }}>Show all projects</button>
         </div>
       )}
-      <section id="work-apps" className="work-app-section" tabIndex={-1} aria-labelledby="work-app-title">
-        <h2 id="work-app-title">Web apps</h2>
-        <div className="work-app-grid">
-          {apps.map(({ label, url }) => (
-            <Link className="work-app-card" key={url} to={url}>{label}</Link>
-          ))}
-        </div>
-      </section>
     </>
   );
 }
