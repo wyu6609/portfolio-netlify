@@ -1,9 +1,10 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import GitHub from "@mui/icons-material/GitHub";
 import ArrowOutward from "@mui/icons-material/ArrowOutwardRounded";
 import Close from "@mui/icons-material/CloseRounded";
 import Grid from "@mui/icons-material/GridViewRounded";
 import List from "@mui/icons-material/FormatListBulletedRounded";
+import FilterList from "@mui/icons-material/FilterListRounded";
 import Search from "@mui/icons-material/SearchRounded";
 import Cube from "@mui/icons-material/ViewInArOutlined";
 import Game from "@mui/icons-material/SportsEsportsOutlined";
@@ -65,14 +66,37 @@ function normalize(str) {
 
 export default function Projects({ btnSound }) {
   const [category, setCategory] = useState("All");
+  const [filterOpen, setFilterOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [layout, setLayout] = useState("grid");
   const input = useRef(null);
+  const filterMenu = useRef(null);
+  const filterTrigger = useRef(null);
+  const selectedCategory = categories.find(([id]) => id === category)?.[1] || "All";
   const search = normalize(query.trim());
   const results = projects.filter(project =>
     (category === "All" || category === project.category) &&
     normalize([project.title, project.description, project.category].join(" ")).includes(search)
   );
+
+  useEffect(() => {
+    if (!filterOpen) return;
+    function dismiss(event) {
+      if (!filterMenu.current?.contains(event.target)) setFilterOpen(false);
+    }
+    function closeOnEscape(event) {
+      if (event.key === "Escape") {
+        setFilterOpen(false);
+        filterTrigger.current?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [filterOpen]);
 
   function clearSearch() {
     btnSound();
@@ -87,15 +111,24 @@ export default function Projects({ btnSound }) {
         <a {...external} href={github + "?tab=repositories"}>All repositories <ArrowOutward /></a>
       </div>
       <div className="work-tools">
-        <div role="group" aria-label="Filter by category" className="work-filters">
-          {categories.map(([id, label, Icon]) => (
-            <button type="button" key={id} aria-label={label}
-              onClick={() => { btnSound(); setCategory(id); }} aria-pressed={category === id}>
-              {Icon && <Icon className={id === "All" ? "work-filter-all-icon" : undefined} />}
-              <span className="work-filter-label">{label}</span>
-              {id === "All" && <span className="work-filter-count">{projects.length}</span>}
-            </button>
-          ))}
+        <div className="work-filter-menu" ref={filterMenu}>
+          <button ref={filterTrigger} type="button" className="work-filter-trigger"
+            aria-label={"Filter by category, current: " + selectedCategory}
+            aria-expanded={filterOpen} aria-controls="project-filter-options"
+            onClick={() => setFilterOpen(open => !open)}>
+            <FilterList /> Filter: {selectedCategory} <Down />
+          </button>
+          <div id="project-filter-options" className="work-filter-options"
+            role="group" aria-label="Filter by category" hidden={!filterOpen}>
+            {categories.map(([id, label, Icon]) => (
+              <button type="button" key={id} aria-label={label} aria-pressed={category === id}
+                onClick={() => { btnSound(); setCategory(id); setFilterOpen(false); }}>
+                {Icon && <Icon />}
+                <span>{label}</span>
+                {id === "All" && <span className="work-filter-count">{projects.length}</span>}
+              </button>
+            ))}
+          </div>
         </div>
         <a className="work-app-jump" href="#work-apps" aria-label="Jump to Apps & tools">
           Apps &amp; tools <Down />

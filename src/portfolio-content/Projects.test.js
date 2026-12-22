@@ -46,13 +46,21 @@ test("Anatomy Atlas matches the 3D project card pattern", () => {
   expect(source).toHaveAttribute("href", "https://github.com/wyu6609/anatomy-atlas");
 });
 
-test("category filters stay accessible when rendered as mobile icons", () => {
+test("category filters open as a menu and apply the selected category", () => {
   setup();
-  for (const name of ["All", "3D", "Games", "AI", "Web apps"]) {
-    const filter = screen.getByRole("button", { name });
-    expect(filter).toHaveAttribute("aria-label", name);
-    expect(filter.querySelector("svg")).not.toBeNull();
-  }
+  const trigger = screen.getByRole("button", { name: "Filter by category, current: All" });
+  expect(trigger).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(trigger);
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(trigger).toHaveAttribute("aria-expanded", "false");
+  expect(trigger).toHaveFocus();
+  fireEvent.click(trigger);
+  const options = screen.getByRole("group", { name: "Filter by category" });
+  const games = within(options).getByRole("button", { name: "Games" });
+  expect(games).toHaveAttribute("aria-pressed", "false");
+  fireEvent.click(games);
+  expect(screen.getByRole("button", { name: "Filter by category, current: Games" })).toHaveAttribute("aria-expanded", "false");
+  expect(screen.getAllByRole("article")).toHaveLength(3);
 });
 
 test("site apps are presented as compact name-only cards", () => {
@@ -90,15 +98,19 @@ test("project card CTA links do not play button sounds", () => {
 test("search, categories and layout work together and the empty state resets the filters", () => {
   setup();
   const click = name => fireEvent.click(screen.getByRole("button", { name }));
+  const chooseCategory = name => {
+    click(/Filter by category/);
+    click(name);
+  };
   const input = screen.getByRole("searchbox");
-  click("3D");
+  chooseCategory("3D");
   expect(screen.getAllByRole("article")).toHaveLength(3);
   fireEvent.change(input, { target: { value: "Rav4" } });
   click("List view");
   expect(screen.getByRole("button", { name: "List view" })).toHaveAttribute("aria-pressed", "true");
   expect(screen.getAllByRole("article")).toHaveLength(1);
   expect(screen.getByRole("heading", { name: "Pearl Garage" })).toBeInTheDocument();
-  click("Games");
+  chooseCategory("Games");
   expect(screen.getByText("No matching projects")).toBeInTheDocument();
   click("Show all projects");
   expect(input).toHaveFocus();

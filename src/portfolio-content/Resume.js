@@ -93,7 +93,7 @@ export default function Resume({ btnSound }) {
       </div>
       {showPDF ? (
         <object className="resume-pdf" aria-label="William Yu resume" type="application/pdf"
-          data={resumePDF + "#toolbar=0&navpanes=0&view=FitH"}>
+          data={resumePDF + "#toolbar=0&navpanes=0&zoom=page-width"}>
           <a href={resumePDF} target="_blank" rel="noopener noreferrer" onClick={btnSound}>
             Open PDF in a new tab <ArrowOut />
           </a>
