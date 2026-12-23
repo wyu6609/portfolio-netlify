@@ -89,22 +89,14 @@
   transition: box-shadow .24s, border-color .24s;
 }
 .work-image {
-  --tint: #e5eaf1;
   display: grid;
   place-items: center;
   isolation: isolate;
   position: relative;
   overflow: hidden;
   aspect-ratio: 1.63;
-  background: radial-gradient(ellipse at 50% 42%, #ffffffa1 0%, #ffffff00 81%), var(--tint);
+  background: #fff;
 }
-.work-image.is-sand { --tint: #f3e2d0; }
-.work-image.is-sky { --tint: #d4e6f7; }
-.work-image.is-violet { --tint: #e0dafa; }
-.work-image.is-lavender { --tint: #eedff8; }
-.work-image.is-mint { --tint: #d6ede3; }
-.work-image.is-blue { --tint: #dae2f7; }
-.work-image.is-rose { --tint: #f8dedd; }
 .work-image img {
   position: absolute;
   display: block;

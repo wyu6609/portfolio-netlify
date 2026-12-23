@@ -2,7 +2,6 @@ export const projects = [
   {
     title: "Pearl Garage",
     category: "3D",
-    tone: "sky",
     description: "Customize my RAV4 Hybrid in 3D, explore its parts in Exploded View, or take it for a spin in Free Drive.",
     img: process.env.PUBLIC_URL + "/pearl-garage-laptop.webp",
     alt: "Pearl Garage on a MacBook showing the body panels, wheels, and hybrid system of a RAV4 in Exploded View",
@@ -12,7 +11,6 @@ export const projects = [
   {
     title: "Gunsmith",
     category: "3D",
-    tone: "sand",
     description: "Explore 14 interactive 3D models, inspect individual parts in exploded views, and replay X-ray animations.",
     img: process.env.PUBLIC_URL + "/gunsmith-laptop.webp",
     alt: "Gunsmith on a MacBook showing a labeled 3D model of an AK-47",
@@ -22,7 +20,6 @@ export const projects = [
   {
     title: "Anatomy Atlas",
     category: "3D",
-    tone: "sand",
     description: "Explore interactive 3D human anatomy, separate cutaway layers, filter body systems, and replay motion studies.",
     img: process.env.PUBLIC_URL + "/anatomy.jpeg",
     alt: "Anatomy Atlas on a laptop showing separated body systems and cutaway layers",
@@ -32,7 +29,6 @@ export const projects = [
   {
     title: "Violet Pocket PS1",
     category: "Games",
-    tone: "violet",
     description: "Play Crash Bandicoot or load your own PlayStation disc. Pick up where you left off with per-game autosaves.",
     img: process.env.PUBLIC_URL + "/violet-pocket-ps1-laptop.webp",
     alt: "Laptop mockup of Violet Pocket PS1 with a jungle demo and save controls",
@@ -42,7 +38,6 @@ export const projects = [
   {
     title: "Violet Pocket SP",
     category: "Games",
-    tone: "lavender",
     description: "Play Game Boy Advance ROMs in an SP-style handheld and save your progress in the browser.",
     img: process.env.PUBLIC_URL + "/project-laptops.svg#violet-pocket-sp",
     link: "https://wyu6609.github.io/violet-pocket-sp/",
@@ -51,7 +46,6 @@ export const projects = [
   {
     title: "Object Atlas",
     category: "AI",
-    tone: "mint",
     description: "Point your camera at everyday objects to see their names and a live count of what’s in frame.",
     img: process.env.PUBLIC_URL + "/project-laptops.svg#object-atlas",
     link: "https://wyu6609.github.io/object-atlas/",
@@ -60,7 +54,6 @@ export const projects = [
   {
     title: "EmotionAI",
     category: "AI",
-    tone: "blue",
     description: "Follow seven facial expression scores from your webcam over 60 seconds. Video stays on your device.",
     img: process.env.PUBLIC_URL + "/project-laptops.svg#emotion-ai",
     link: "https://wyu6609.github.io/emotion-ai/",
@@ -69,7 +62,6 @@ export const projects = [
   {
     title: "Pokédex 2.0",
     category: "Web",
-    tone: "rose",
     description: "Browse Pokémon by type and look up their stats, abilities, and evolutions.",
     img: process.env.PUBLIC_URL + "/project-images/pokedexv2-screen.webp",
     link: "https://willpokedexv2.netlify.app/",
@@ -78,7 +70,6 @@ export const projects = [
   {
     title: "Bot.io 2.0",
     category: "Web",
-    tone: "mint",
     description: "Explore a directory of NFT bots built with Rails and React.",
     img: process.env.PUBLIC_URL + "/project-images/bot_io.webp",
     link: "http://buy-ya-bots.herokuapp.com/",
@@ -89,7 +80,6 @@ export const projects = [
   {
     title: "Dream.",
     category: "Web",
-    tone: "violet",
     description: "Keep a dream journal and read what other people have been dreaming about.",
     img: process.env.PUBLIC_URL + "/project-images/dream_mockup.webp",
     link: "https://journal-da-dreams.herokuapp.com/",
@@ -100,7 +90,6 @@ export const projects = [
   {
     title: "The Sneaker Vault",
     category: "Web",
-    tone: "rose",
     description: "Browse a collection of rare sneakers and explore individual pairs.",
     img: process.env.PUBLIC_URL + "/project-images/sneakervault_mockup.webp",
     link: "https://the-sneaker-vault.herokuapp.com/",
@@ -110,7 +99,6 @@ export const projects = [
   {
     title: "My Pokédex",
     category: "Web",
-    tone: "sky",
     description: "Look up Pokémon and browse their profiles in my first Pokédex.",
     img: process.env.PUBLIC_URL + "/project-images/pokedex_mockup.webp",
     link: "https://wills-pokedex.netlify.app/",
@@ -120,7 +108,6 @@ export const projects = [
   {
     title: "Adopet",
     category: "Web",
-    tone: "mint",
     description: "Search by ZIP code to find pets available for adoption near you.",
     img: process.env.PUBLIC_URL + "/project-images/adopet_mockup.webp",
     link: "https://adopet-adopt.netlify.app/adopt",
@@ -129,7 +116,6 @@ export const projects = [
   {
     title: "Cat Startup",
     category: "Web",
-    tone: "sand",
     description: "Explore a playful landing page for a fictional cat startup.",
     img: process.env.PUBLIC_URL + "/project-images/catstartup_mockup.webp",
     link: "https://cat-stuff.netlify.app/",
@@ -138,7 +124,6 @@ export const projects = [
   {
     title: "WhatsUpp",
     category: "Web",
-    tone: "lavender",
     description: "Chat in real time with a messaging app built on Rails and WebSockets.",
     img: process.env.PUBLIC_URL + "/project-images/whatsupp.webp",
     link: "https://illustrious-longma-22a381.netlify.app/",
@@ -149,7 +134,6 @@ export const projects = [
   {
     title: "NYC Health",
     category: "Web",
-    tone: "sky",
     description: "Find New York City restaurants and explore their inspection results on a map.",
     img: process.env.PUBLIC_URL + "/project-images/nyc_heath_mockup.webp",
     link: "https://nyc-health-inspection.netlify.app/",
@@ -160,7 +144,6 @@ export const projects = [
   {
     title: "UHungry?",
     category: "Web",
-    tone: "mint",
     description: "Search for recipes using ingredients you already have at home.",
     img: process.env.PUBLIC_URL + "/project-images/uhungry_mockup.webp",
     link: "https://u-hungry.netlify.app/#",
@@ -171,7 +154,6 @@ export const projects = [
   {
     title: "Minimalist Weather",
     category: "Web",
-    tone: "blue",
     description: "Look up current weather conditions by city in a minimal dashboard.",
     img: process.env.PUBLIC_URL + "/project-images/minimalist-weather.webp",
     link: "https://minimalists-weather.netlify.app/",

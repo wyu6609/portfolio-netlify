@@ -26,10 +26,10 @@ const categories = [
 ];
 
 function Project({ project, priority }) {
-  const { title, link, git, demo, offline, img, alt, description, tone } = project;
+  const { title, link, git, demo, offline, img, alt, description } = project;
   return (
     <article className="work-tile">
-      <div className={"work-image is-" + tone}>
+      <div className="work-image">
         <img src={img} width="960" height="540" alt={alt || title + " project preview"}
           loading={priority ? "eager" : "lazy"} decoding="async" />
       </div>
