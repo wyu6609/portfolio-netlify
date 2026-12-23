@@ -3,6 +3,7 @@ import GitHub from "@mui/icons-material/GitHub";
 import ArrowOutward from "@mui/icons-material/ArrowOutwardRounded";
 import Close from "@mui/icons-material/CloseRounded";
 import Grid from "@mui/icons-material/GridViewRounded";
+import Layers from "@mui/icons-material/LayersRounded";
 import List from "@mui/icons-material/FormatListBulletedRounded";
 import FilterList from "@mui/icons-material/FilterListRounded";
 import Search from "@mui/icons-material/SearchRounded";
@@ -66,7 +67,7 @@ export default function Projects({ btnSound }) {
   const [category, setCategory] = useState("All");
   const [filterOpen, setFilterOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [layout, setLayout] = useState("grid");
+  const [layout, setLayout] = useState("stack");
   const input = useRef(null);
   const filterMenu = useRef(null);
   const filterTrigger = useRef(null);
@@ -139,8 +140,8 @@ export default function Projects({ btnSound }) {
             {query && <button type="button" onClick={clearSearch} aria-label="Clear search"><Close /></button>}
           </div>
           <div role="group" aria-label="Project layout" className="work-layout">
-            {[[Grid, "grid"], [List, "list"]].map(([Icon, key]) => (
-              <button type="button" key={key} aria-label={key === "grid" ? "Grid view" : "List view"}
+            {[[Layers, "stack"], [List, "list"]].map(([Icon, key]) => (
+              <button type="button" key={key} aria-label={key === "stack" ? "Stack view" : "List view"}
                 aria-pressed={key === layout} onClick={() => { btnSound(); setLayout(key); }}><Icon /></button>
             ))}
           </div>
@@ -150,7 +151,14 @@ export default function Projects({ btnSound }) {
       {results.length ? (
         <div className={"work-results is-" + layout}>
           {results.map((project, index) => (
-            <Project key={project.git} project={project} priority={index < 3} />
+            <div className="work-stack-item" key={project.git}
+              style={{
+                "--stack-offset": `${Math.min(index * 10, 96)}px`,
+                "--stack-offset-mobile": `${Math.min(index * 5, 40)}px`,
+                "--stack-order": index + 1,
+              }}>
+              <Project project={project} priority={index < 3} />
+            </div>
           ))}
         </div>
       ) : (
