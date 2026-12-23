@@ -76,18 +76,6 @@
 
 .work-results { display: grid; gap: 26px 24px; }
 .work-results.is-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.work-results.is-stack { grid-template-columns: minmax(0, 1fr); gap: 0; }
-.work-results.is-stack .work-stack-item { min-height: 82vh; position: relative; }
-.work-results.is-stack .work-tile {
-  position: sticky;
-  top: calc(92px + var(--stack-offset, 0px));
-  z-index: var(--stack-order);
-  display: grid;
-  grid-template-columns: 1.1fr .9fr;
-  min-height: min(58vh, 520px);
-}
-.work-results.is-stack .work-image { height: 100%; min-height: 0; aspect-ratio: auto; }
-.work-results.is-stack .work-body { justify-content: center; padding: clamp(24px, 5vw, 64px); }
 .work-tile {
   display: flex;
   flex-direction: column;
@@ -187,14 +175,6 @@
 @media(max-width:680px) {
   .work-tools { margin: 19px 0 20px; }
   .work-search input { font-size: 16px; }
-  .work-results.is-stack .work-stack-item { min-height: 84vh; }
-  .work-results.is-stack .work-tile {
-    top: calc(74px + var(--stack-offset-mobile, 0px));
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
-  }
-  .work-results.is-stack .work-image { height: auto; aspect-ratio: 1.63; }
-  .work-results.is-stack .work-body { padding: 20px 20px 12px; }
   .work-results.is-grid { grid-template-columns: minmax(0,1fr); }
   .work-body { padding: 20px 20px 12px; }
   .work-tile { border-radius: 15px; }
@@ -218,16 +198,4 @@
 }
 @media(prefers-reduced-motion:reduce) {
   .work-tile:has(.work-demo:hover) img { transform: none; }
-  .work-results.is-stack { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 24px; }
-  .work-results.is-stack .work-stack-item { min-height: 0; }
-  .work-results.is-stack .work-tile { position: relative; top: auto; display: flex; min-height: 0; }
-  .work-results.is-stack .work-image { height: auto; aspect-ratio: 1.63; }
-  .work-results.is-stack .work-body { justify-content: initial; padding: 22px 23px 14px; }
-}
-@media(max-width:974px) and (prefers-reduced-motion:reduce) {
-  .work-results.is-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media(max-width:680px) and (prefers-reduced-motion:reduce) {
-  .work-results.is-stack { grid-template-columns: minmax(0, 1fr); }
-  .work-results.is-stack .work-body { padding: 20px 20px 12px; }
 }

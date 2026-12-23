@@ -86,9 +86,8 @@ export default function Bio({ btnSound }) {
             William Yu<span>.</span>
           </h1>
           <p className="bio-summary">
-            I'm a backend software engineer at <strong>JPMorgan Chase</strong>
-            — building practical AI agents, 3D simulations, and browser-based
-            apps.
+            Building interactive applications and exploring what's possible with
+            AI-assisted development.
           </p>
           <div className="bio-actions">
             <Link to="/projects">

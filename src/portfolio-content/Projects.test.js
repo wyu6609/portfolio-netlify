@@ -48,13 +48,6 @@ test("Anatomy Atlas matches the 3D project card pattern", () => {
   expect(source).toHaveAttribute("href", "https://github.com/wyu6609/anatomy-atlas");
 });
 
-test("project cards use a responsive sticky stack by default", () => {
-  setup();
-  const stack = screen.getByRole("group", { name: "Project layout" });
-  expect(within(stack).getByRole("button", { name: "Stack view" })).toHaveAttribute("aria-pressed", "true");
-  expect(document.querySelectorAll(".work-results.is-stack > .work-stack-item")).toHaveLength(18);
-});
-
 test("category filters open as a menu and apply the selected category", () => {
   setup();
   const trigger = screen.getByRole("button", { name: "Filter by category, current: All" });
