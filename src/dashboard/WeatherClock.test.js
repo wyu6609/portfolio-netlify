@@ -1,5 +1,5 @@
 import React from "react";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import WeatherClock from "./WeatherClock";
 import { WeatherProvider } from "./Weather";
@@ -43,6 +43,7 @@ test("uses New York without prompting, preserving it when a location request is 
   position.mockImplementation((success, deny) => deny());
   renderWidget();
   const current = await screen.findByRole("button", { name: /New York, 41°F, clear sky/ });
+  expect(current.querySelector(".weather-sun")).toBeInTheDocument();
   expect(position).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Use my location" }));
   expect(btnSound).toHaveBeenCalledTimes(1);
@@ -50,6 +51,14 @@ test("uses New York without prompting, preserving it when a location request is 
   expect(current).toHaveTextContent("41°F");
   expect(screen.getByText(/Location unavailable/)).toBeVisible();
   expect(global.fetch).toHaveBeenCalledTimes(1);
+});
+
+test("shows a loading icon while the initial weather request is pending", async () => {
+  renderWidget();
+  const weather = screen.getByRole("button", { name: /Loading weather/ });
+  expect(weather.querySelector(".weather-loading")).toBeInTheDocument();
+  expect(weather.querySelector(".weather-cloud")).not.toBeInTheDocument();
+  await screen.findByRole("button", { name: /New York, 41°F/ });
 });
 
 test("with permission it requests the local forecast once using rounded coordinates", async () => {
@@ -63,6 +72,39 @@ test("with permission it requests the local forecast once using rounded coordina
   const query = new URL(global.fetch.mock.calls[0][0]).searchParams;
   expect(query.get("lat")).toBe("51.51");
   expect(query.get("lon")).toBe("-0.13");
+});
+
+test("uses a neutral gray moon for nighttime clear weather", async () => {
+  global.fetch.mockResolvedValueOnce({
+    ok: true,
+    json: async () => ({
+      name: "New York", main: { temp: 41.1 }, sys: { country: "US" },
+      weather: [{ description: "clear sky", main: "Clear", icon: "01n" }],
+    }),
+  });
+  renderWidget();
+  const weather = await screen.findByRole("button", { name: /New York, 41°F, clear sky/ });
+  expect(weather.querySelector(".weather-moon")).toBeInTheDocument();
+});
+
+test.each([
+  ["Clouds", "04d", "weather-cloud"],
+  ["Drizzle", "09d", "weather-rain"],
+  ["Rain", "10d", "weather-rain"],
+  ["Snow", "13d", "weather-snow"],
+  ["Thunderstorm", "11d", "weather-storm"],
+  ["Mist", "50d", "weather-mist"],
+])("uses a natural color for %s", async (main, icon, className) => {
+  global.fetch.mockResolvedValueOnce({
+    ok: true,
+    json: async () => ({
+      name: "New York", main: { temp: 41.1 }, sys: { country: "US" },
+      weather: [{ description: main, main, icon }],
+    }),
+  });
+  renderWidget();
+  const weather = await screen.findByRole("button", { name: /New York, 41°F/ });
+  expect(weather.querySelector("." + className)).toBeInTheDocument();
 });
 
 test("a missing forecast does not break the clock or future refreshes", async () => {
@@ -101,9 +143,22 @@ test("the login demo shares weather with the header and only refreshes on reques
   expect(screen.getByText("7:00 AM")).toBeVisible();
   expect(screen.getByText("5:00 PM")).toBeVisible();
   expect(global.fetch).toHaveBeenCalledTimes(1);
+  let finishRefresh;
+  global.fetch.mockImplementationOnce(() => new Promise(resolve => { finishRefresh = resolve; }));
   click("Refresh");
+  await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(2));
+  const weather = screen.getByRole("button", { name: /Weather, New York/ });
+  expect(weather.querySelector(".weather-loading")).toBeInTheDocument();
+  await act(async () => {
+    finishRefresh({
+      ok: true,
+      json: async () => ({
+        name: "New York", main: { temp: 42 }, weather: [{ main: "Clear", icon: "01d" }],
+      }),
+    });
+  });
   await screen.findByRole("button", { name: "Refresh" });
-  expect(global.fetch).toHaveBeenCalledTimes(2);
+  expect(weather.querySelector(".weather-loading")).not.toBeInTheDocument();
   click("Log out");
   expect(btnSound).toHaveBeenCalledTimes(5);
   expect(localStorage.getItem("portfolioCurrentUser")).toBeNull();

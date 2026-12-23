@@ -7,6 +7,7 @@ import Rain from "@mui/icons-material/OpacityRounded";
 import Storm from "@mui/icons-material/ThunderstormRounded";
 import Mist from "@mui/icons-material/AirRounded";
 import Offline from "@mui/icons-material/CloudOffRounded";
+import Sync from "@mui/icons-material/SyncRounded";
 import Locate from "@mui/icons-material/MyLocationRounded";
 import Down from "@mui/icons-material/KeyboardArrowDownRounded";
 import useWeather from "./Weather";
@@ -14,6 +15,15 @@ import "./WeatherClock.css";
 
 const conditions = {
   Clear: Sun, Clouds: Cloud, Drizzle: Rain, Rain, Snow, Thunderstorm: Storm,
+};
+
+const conditionClasses = {
+  Clear: "weather-sun",
+  Clouds: "weather-cloud",
+  Drizzle: "weather-rain",
+  Rain: "weather-rain",
+  Snow: "weather-snow",
+  Thunderstorm: "weather-storm",
 };
 
 const fullClock = new Intl.DateTimeFormat("en-US", {
@@ -39,9 +49,11 @@ function LocalTime() {
 }
 
 export default function WeatherClock({ btnSound, open, onToggle }) {
-  const { reading, failed, coords, locating, locationError, locate } = useWeather();
+  const { reading, failed, loading, coords, locating, locationError, locate } = useWeather();
   const { city, temp, main, icon, description } = reading || {};
-  const Icon = icon === "01n" ? Moon : conditions[main] || Mist;
+  const isNight = icon === "01n";
+  const Icon = isNight ? Moon : conditions[main] || Mist;
+  const iconClass = isNight ? "weather-moon" : conditionClasses[main] || "weather-mist";
   const status = failed ? "Weather unavailable" : "Loading weather";
   const label = reading ? [city, temp + "°F", description].filter(Boolean).join(", ") : status;
 
@@ -52,11 +64,11 @@ export default function WeatherClock({ btnSound, open, onToggle }) {
         aria-expanded={open} aria-controls="weather-details" aria-label={"Weather, " + label}>
         {reading ? (
           <>
-            <Icon className={Icon === Sun ? "weather-sun" : "weather-icon"} />
+            {loading ? <Sync className="weather-loading" /> : <Icon className={iconClass} />}
             {temp}°F
             <span className="weather-city">{city}</span>
           </>
-        ) : failed ? <Offline /> : <Cloud />}
+        ) : failed ? <Offline /> : <Sync className="weather-loading" />}
         <Down className="weather-chevron" />
       </button>
       <div id="weather-details" className="work-popover" hidden={!open}>

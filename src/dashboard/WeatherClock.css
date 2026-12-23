@@ -21,8 +21,23 @@
   color: var(--ink);
 }
 
-.weather-toggle .weather-icon { color: var(--accent); }
-.weather-toggle .weather-sun { color: #e89519; }
+.weather-clock .weather-toggle .weather-sun { color: #f4c542; }
+.weather-clock .weather-toggle .weather-moon { color: #9aa0a6; }
+.weather-clock .weather-toggle .weather-cloud { color: #8b95a1; }
+.weather-clock .weather-toggle .weather-rain { color: #4a90e2; }
+.weather-clock .weather-toggle .weather-snow { color: #49a9d6; }
+.weather-clock .weather-toggle .weather-storm { color: #667085; }
+.weather-clock .weather-toggle .weather-mist { color: #aab2bd; }
+.weather-clock .weather-toggle .weather-loading {
+  color: var(--muted);
+  animation: weather-spin 1s linear infinite;
+}
+@keyframes weather-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .weather-clock .weather-toggle .weather-loading { animation: none; }
+}
 .weather-toggle .weather-city {
   color: var(--muted);
   max-width: 75px;
