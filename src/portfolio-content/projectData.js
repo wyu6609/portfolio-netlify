@@ -74,7 +74,6 @@ export const projects = [
     img: process.env.PUBLIC_URL + "/project-images/bot_io-transparent.webp",
     link: "http://buy-ya-bots.herokuapp.com/",
     git: "https://github.com/wyu6609/bot_io_2.0",
-    demo: "https://www.youtube.com/watch?v=IaJeeMGrXWA",
     offline: true,
   },
   {
@@ -84,7 +83,6 @@ export const projects = [
     img: process.env.PUBLIC_URL + "/project-images/dream_mockup-transparent.webp",
     link: "https://journal-da-dreams.herokuapp.com/",
     git: "https://github.com/wyu6609/Dream.",
-    demo: "https://youtu.be/bSJZU5kbhbM",
     offline: true,
   },
   {
@@ -103,7 +101,6 @@ export const projects = [
     img: process.env.PUBLIC_URL + "/project-images/pokedex_mockup-transparent.webp",
     link: "https://wills-pokedex.netlify.app/",
     git: "https://github.com/wyu6609/my_pokedex",
-    demo: "https://www.youtube.com/watch?v=uKP_ogX1fjE",
   },
   {
     title: "Adopet",
@@ -128,7 +125,6 @@ export const projects = [
     img: process.env.PUBLIC_URL + "/project-images/whatsupp-transparent.webp",
     link: "https://illustrious-longma-22a381.netlify.app/",
     git: "https://github.com/wyu6609/whats-app-clone-frontend",
-    demo: "https://www.youtube.com/watch?v=mZKe-pdVhlc",
     offline: true,
   },
   {
@@ -138,7 +134,6 @@ export const projects = [
     img: process.env.PUBLIC_URL + "/project-images/nyc_heath_mockup-transparent.webp",
     link: "https://nyc-health-inspection.netlify.app/",
     git: "https://github.com/wyu6609/NYC-health-inspection",
-    demo: "https://www.youtube.com/watch?v=cagxhY3IvwE",
   },
 
   {
@@ -148,7 +143,6 @@ export const projects = [
     img: process.env.PUBLIC_URL + "/project-images/uhungry_mockup-transparent.webp",
     link: "https://u-hungry.netlify.app/#",
     git: "https://github.com/wyu6609/Phase-2-project-Uhungry",
-    demo: "https://www.youtube.com/watch?v=e5IwFGlZJQc&t=1s",
   },
 
   {

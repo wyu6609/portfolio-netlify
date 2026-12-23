@@ -10,7 +10,6 @@ import Cube from "@mui/icons-material/ViewInArOutlined";
 import Game from "@mui/icons-material/SportsEsportsOutlined";
 import AI from "@mui/icons-material/AutoAwesomeOutlined";
 import Web from "@mui/icons-material/LanguageRounded";
-import Play from "@mui/icons-material/PlayCircleOutlineRounded";
 import Down from "@mui/icons-material/KeyboardArrowDownRounded";
 import { projects } from "./projectData";
 import "./Project.css";
@@ -26,7 +25,7 @@ const categories = [
 ];
 
 function Project({ project, priority }) {
-  const { title, link, git, demo, offline, img, alt, description } = project;
+  const { title, link, git, offline, img, alt, description } = project;
   return (
     <article className="work-tile">
       <div className="work-image">
@@ -47,11 +46,6 @@ function Project({ project, priority }) {
           <a className="work-source" {...external} href={git} aria-label={title + " on GitHub"}>
             <GitHub /> GitHub
           </a>
-          {demo && (
-            <a {...external} href={demo} aria-label={"Watch " + title + " video"}>
-              <Play /> Video
-            </a>
-          )}
         </div>
       </div>
     </article>

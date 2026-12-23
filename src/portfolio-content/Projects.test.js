@@ -26,9 +26,15 @@ test("preserves all projects, featured destinations and independent source links
   expect(screen.getAllByText("Live demo")).toHaveLength(14);
   expect(screen.getAllByText("GitHub")).toHaveLength(18);
   const archived = screen.getByRole("heading", { name: "Dream." }).closest("article");
-  expect(within(archived).getByText("Video")).toHaveAttribute("href", "https://youtu.be/bSJZU5kbhbM");
   expect(within(archived).getByText("GitHub")).toHaveAttribute("href", "https://github.com/wyu6609/Dream.");
   expect(within(archived).queryByText("Live demo")).not.toBeInTheDocument();
+});
+
+test("project cards omit supplemental video links", () => {
+  setup();
+  screen.getAllByRole("article").forEach(card => {
+    expect(within(card).queryByRole("link", { name: /video/i })).not.toBeInTheDocument();
+  });
 });
 
 test("Anatomy Atlas matches the 3D project card pattern", () => {
