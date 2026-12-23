@@ -12,12 +12,7 @@ import Header from "./Header";
 import { WeatherProvider } from "./Weather";
 import NotFound from "../portfolio-content/Error";
 
-function playSound(file) {
-  const audio = new Audio("/sounds/" + file + ".mp3");
-  audio.play().catch(() => {}); // Navigation still works with media playback disabled.
-}
-
-const btnSound = () => playSound("buttonclick");
+const btnSound = () => {};
 
 function getTheme(color) {
   return createTheme({
@@ -58,7 +53,6 @@ export default function Paperbase() {
   }, [pathname, page, action]);
 
   function chooseColor(next) {
-    playSound("water_drop");
     setColor(next);
     try {
       localStorage.setItem("MAIN_COLOR", JSON.stringify(next.mainColor));

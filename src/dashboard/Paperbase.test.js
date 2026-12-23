@@ -46,7 +46,7 @@ test("a first visit starts blue and both homepage profile buttons open the right
     fireEvent.click(button);
     expect(open).toHaveBeenLastCalledWith(href, "_blank", "noopener,noreferrer");
   }
-  expect(play).toHaveBeenCalledTimes(2);
+  expect(play).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("link", { name: "View projects" }));
   expect(screen.queryByRole("button", { name: "Back to top" })).not.toBeInTheDocument();
   const footer = screen.getByRole("contentinfo");
@@ -59,7 +59,7 @@ test("a first visit starts blue and both homepage profile buttons open the right
   expect(within(accentColors).queryByText("Theme")).not.toBeInTheDocument();
 });
 
-test("site navigation keeps the clock, weather, theme and click sound across pages", async () => {
+test("site navigation keeps the clock and weather without playing click sounds", async () => {
   localStorage.setItem("MAIN_COLOR", JSON.stringify("#c2185b"));
   await setup("/");
   expect(screen.getByRole("button", { name: "Pink" })).toHaveAttribute("aria-pressed", "true");
@@ -71,13 +71,14 @@ test("site navigation keeps the clock, weather, theme and click sound across pag
   expect(global.fetch).toHaveBeenCalledTimes(1);
   expect(play).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Purple" }));
-  expect(play.mock.instances[0].src).toMatch(/\/sounds\/water_drop.mp3$/);
+  expect(play).not.toHaveBeenCalled();
   expect(localStorage.getItem("MAIN_COLOR")).toBe(JSON.stringify("#5048e5"));
   expect(localStorage.getItem("SECONDARY_COLOR")).toBe(JSON.stringify("#a7a3f1"));
   fireEvent.click(screen.getByRole("link", { name: "Contact" }));
   expect(screen.getByRole("button", { name: "Purple" })).toHaveAttribute("aria-pressed", "true");
   expect(screen.getByRole("textbox", { name: "Message" })).toBeVisible();
   expect(screen.getAllByRole("main")).toHaveLength(1);
+  expect(play).not.toHaveBeenCalled();
 });
 
 test("direct project links and keyboard menus restore focus and close on outside interaction", async () => {
