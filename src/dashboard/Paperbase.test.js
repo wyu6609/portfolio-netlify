@@ -26,11 +26,15 @@ async function setup(url) {
   return result;
 }
 
-test("a first visit starts blue and both homepage profile buttons open the right profiles", async () => {
+test("a first visit uses the blue accent and the theme toggle while both profiles open correctly", async () => {
   const open = jest.spyOn(window, "open").mockImplementation(() => null);
   await setup("/");
   expect(screen.queryByRole("button", { name: "Back to top" })).not.toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Blue" })).toHaveAttribute("aria-pressed", "true");
+  const page = document.querySelector(".work-page");
+  expect(page).toHaveAttribute("data-theme", "light");
+  expect(page.style.getPropertyValue("--accent")).toBe("#1976d2");
+  expect(screen.getByRole("switch", { name: "Night contrast" })).toHaveAttribute("aria-checked", "false");
+  expect(screen.queryByRole("group", { name: "Accent color" })).not.toBeInTheDocument();
   const brand = screen.getByRole("link", { name: "William Yu" });
   expect(brand).toHaveAttribute("href", "/");
   expect(brand).not.toHaveTextContent("William Yu");
@@ -52,17 +56,19 @@ test("a first visit starts blue and both homepage profile buttons open the right
   const footer = screen.getByRole("contentinfo");
   expect(within(footer).getByRole("link", { name: "GitHub" })).toBeVisible();
   expect(within(footer).getByRole("link", { name: "LinkedIn" })).toBeVisible();
-  const accentColors = within(screen.getByRole("banner")).getByRole("group", { name: "Accent color" });
-  expect(accentColors).toBeVisible();
-  expect(within(screen.getByRole("banner")).queryByText("Accent")).not.toBeInTheDocument();
-  expect(within(footer).queryByRole("group", { name: "Accent color" })).not.toBeInTheDocument();
-  expect(within(accentColors).queryByText("Theme")).not.toBeInTheDocument();
+  expect(within(screen.getByRole("banner")).getByRole("switch", { name: "Night contrast" })).toBeVisible();
+  expect(within(footer).queryByRole("switch", { name: "Night contrast" })).not.toBeInTheDocument();
 });
 
-test("site navigation keeps the clock and weather without playing click sounds", async () => {
+test("theme preference persists through navigation while the blue accent remains fixed", async () => {
   localStorage.setItem("MAIN_COLOR", JSON.stringify("#c2185b"));
   await setup("/");
-  expect(screen.getByRole("button", { name: "Pink" })).toHaveAttribute("aria-pressed", "true");
+  const themeToggle = screen.getByRole("switch", { name: "Night contrast" });
+  fireEvent.click(themeToggle);
+  expect(themeToggle).toHaveAttribute("aria-checked", "true");
+  expect(document.querySelector(".work-page")).toHaveAttribute("data-theme", "dark");
+  expect(localStorage.getItem("COLOR_MODE")).toBe("dark");
+  expect(document.querySelector(".work-page").style.getPropertyValue("--accent")).toBe("#1976d2");
   const header = screen.getByRole("banner");
   fireEvent.click(screen.getByRole("link", { name: "View projects" }));
   expect(screen.getAllByRole("article")).toHaveLength(18);
@@ -70,12 +76,13 @@ test("site navigation keeps the clock and weather without playing click sounds",
   expect(screen.getByRole("banner")).toBe(header);
   expect(global.fetch).toHaveBeenCalledTimes(1);
   expect(play).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "Purple" }));
+  expect(document.querySelector(".work-page")).toHaveAttribute("data-theme", "dark");
+  fireEvent.click(themeToggle);
+  expect(document.querySelector(".work-page")).toHaveAttribute("data-theme", "light");
+  expect(localStorage.getItem("COLOR_MODE")).toBe("light");
   expect(play).not.toHaveBeenCalled();
-  expect(localStorage.getItem("MAIN_COLOR")).toBe(JSON.stringify("#5048e5"));
-  expect(localStorage.getItem("SECONDARY_COLOR")).toBe(JSON.stringify("#a7a3f1"));
   fireEvent.click(screen.getByRole("link", { name: "Contact" }));
-  expect(screen.getByRole("button", { name: "Purple" })).toHaveAttribute("aria-pressed", "true");
+  expect(document.querySelector(".work-page")).toHaveAttribute("data-theme", "light");
   expect(screen.getByRole("textbox", { name: "Message" })).toBeVisible();
   expect(screen.getAllByRole("main")).toHaveLength(1);
   expect(play).not.toHaveBeenCalled();
@@ -93,9 +100,9 @@ test("direct project links and keyboard menus restore focus and close on outside
   expect(weather).toHaveAttribute("aria-expanded", "false");
   fireEvent.click(screen.getByRole("button", { name: "Navigation" }));
   const menu = screen.getByRole("navigation", { name: "Mobile" });
-  const mobileColors = within(menu).getByRole("group", { name: "Accent color" });
-  expect(menu.lastElementChild).toContainElement(mobileColors);
-  expect(within(menu).queryByText("Accent color")).not.toBeInTheDocument();
+  expect(within(menu).queryByRole("group", { name: "Accent color" })).not.toBeInTheDocument();
+  expect(within(menu).queryByRole("switch", { name: "Night contrast" })).not.toBeInTheDocument();
+  expect(screen.getByRole("switch", { name: "Night contrast" })).toBeVisible();
   fireEvent.keyDown(menu, { key: "Escape" });
   expect(menu).not.toBeVisible();
   expect(screen.getByRole("button", { name: "Navigation" })).toHaveFocus();
@@ -113,10 +120,11 @@ test("app pages provide a link back to Projects", async () => {
   expect(await screen.findByRole("heading", { name: /Projects/ })).toBeVisible();
 });
 
-test("unknown paths and invalid saved colors recover without a blank screen", async () => {
-  localStorage.setItem("MAIN_COLOR", "{bad data");
+test("unknown paths and invalid saved theme modes recover without a blank screen", async () => {
+  localStorage.setItem("COLOR_MODE", "ultraviolet");
   await setup("/missing");
-  expect(screen.getByRole("button", { name: "Blue" })).toHaveAttribute("aria-pressed", "true");
+  expect(document.querySelector(".work-page")).toHaveAttribute("data-theme", "light");
+  expect(screen.getByRole("switch", { name: "Night contrast" })).toHaveAttribute("aria-checked", "false");
   fireEvent.click(screen.getByRole("link", { name: "Return home" }));
   expect(screen.getByRole("img", { name: "William Yu" })).toBeVisible();
 });

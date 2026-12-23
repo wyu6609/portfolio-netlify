@@ -279,8 +279,9 @@ export default function NetworkDetails({ btnSound }) {
         alignItems: "start", gap: 2.5, mt: 4, fontSize: 15,
         "& p": { m: 0, lineHeight: 1.6 },
         "& .MuiButton-root": {
-          bgcolor: "var(--ink)", mt: 2, mb: 1, minHeight: 44, px: 2,
-          "&:hover": { bgcolor: "var(--active)" },
+          bgcolor: "var(--button-bg)", color: "var(--button-ink)",
+          mt: 2, mb: 1, minHeight: 44, px: 2,
+          "&:hover": { bgcolor: "var(--button-hover)" },
           "&:disabled": { bgcolor: "var(--edge)", color: "var(--muted)" },
         },
       }}>

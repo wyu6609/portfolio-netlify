@@ -7,19 +7,30 @@ import ArrowBack from "@mui/icons-material/ArrowBackRounded";
 import Mail from "@mui/icons-material/MailOutlineRounded";
 import "./Paperbase.css";
 import { apps, routes, contact } from "./Content";
-import { readTheme } from "./Color";
+import { readThemeMode } from "./ThemeToggle";
 import Header from "./Header";
 import { WeatherProvider } from "./Weather";
 import NotFound from "../portfolio-content/Error";
 
 const btnSound = () => {};
 
-function getTheme(color) {
+const accent = { main: "#1976d2", light: "#84baf0", dark: "#155eae" };
+
+function getTheme(mode) {
+  const dark = mode === "dark";
   return createTheme({
     palette: {
-      primary: { main: color.mainColor, light: color.secondaryColor, dark: color.ink },
-      text: { primary: "#141b2b", secondary: "#586273" },
-      background: { default: "#f9fafc" },
+      mode,
+      primary: accent,
+      text: {
+        primary: dark ? "#edf2f8" : "#141b2b",
+        secondary: dark ? "#a6b1c2" : "#586273",
+      },
+      background: {
+        default: dark ? "#101722" : "#f9fafc",
+        paper: dark ? "#192331" : "#fff",
+      },
+      divider: dark ? "#303c4d" : "#e1e5eb",
     },
     typography: {
       fontFamily: '"Portfolio Inter", system-ui, sans-serif',
@@ -38,8 +49,8 @@ export default function Paperbase() {
   const action = useNavigationType();
   const page = routes.find(route => matchPath(route.url, pathname));
   const View = page?.View || NotFound;
-  const [color, setColor] = useState(readTheme);
-  const theme = useMemo(() => getTheme(color), [color]);
+  const [themeMode, setThemeMode] = useState(readThemeMode);
+  const theme = useMemo(() => getTheme(themeMode), [themeMode]);
   const main = useRef(null);
   const previousPath = useRef(pathname);
 
@@ -52,13 +63,17 @@ export default function Paperbase() {
     }
   }, [pathname, page, action]);
 
-  function chooseColor(next) {
-    setColor(next);
+  useEffect(() => {
+    document.documentElement.style.colorScheme = themeMode;
+  }, [themeMode]);
+
+  function toggleTheme() {
+    const next = themeMode === "dark" ? "light" : "dark";
+    setThemeMode(next);
     try {
-      localStorage.setItem("MAIN_COLOR", JSON.stringify(next.mainColor));
-      localStorage.setItem("SECONDARY_COLOR", JSON.stringify(next.secondaryColor));
+      localStorage.setItem("COLOR_MODE", next);
     } catch {
-      // Keep the chosen color for the session when storage is unavailable.
+      // Keep the chosen mode for the session when storage is unavailable.
     }
   }
 
@@ -66,9 +81,10 @@ export default function Paperbase() {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <WeatherProvider>
-        <div className="work-page" style={{ "--accent": color.mainColor, "--active": color.ink }}>
+        <div className="work-page" data-theme={themeMode}
+          style={{ "--accent": accent.main, "--active": themeMode === "dark" ? accent.light : accent.dark }}>
           <a className="work-skip" href="#content">Skip to content</a>
-          <Header active={page} btnSound={btnSound} selectedColor={color} onColorChange={chooseColor} />
+          <Header active={page} btnSound={btnSound} themeMode={themeMode} onThemeToggle={toggleTheme} />
           <main tabIndex={-1} ref={main} id="content"
             className={"work-width work-main" + (apps.includes(page) ? " app-content" : "")}>
             {apps.includes(page) && (

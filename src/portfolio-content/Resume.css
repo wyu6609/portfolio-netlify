@@ -15,11 +15,11 @@
 .resume-controls .resume-download {
   border-radius: 10px;
   padding: 0 16px;
-  background: var(--ink);
-  color: white;
+  background: var(--button-bg);
+  color: var(--button-ink);
 }
 .resume-controls .resume-download svg { color: inherit; }
-.work-page .resume-controls .resume-download:hover { background: var(--active); color: white; }
+.work-page .resume-controls .resume-download:hover { background: var(--button-hover); color: var(--button-ink); }
 
 .resume-layout {
   display: grid;

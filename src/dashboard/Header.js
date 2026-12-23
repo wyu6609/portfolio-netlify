@@ -3,10 +3,10 @@ import { Link } from "react-router-dom";
 import Menu from "@mui/icons-material/MenuRounded";
 import Close from "@mui/icons-material/CloseRounded";
 import { pages } from "./Content";
-import Color from "./Color";
+import ThemeToggle from "./ThemeToggle";
 import WeatherClock from "./WeatherClock";
 
-export default function Header({ btnSound, active, selectedColor, onColorChange }) {
+export default function Header({ btnSound, active, themeMode, onThemeToggle }) {
   const [open, setOpen] = useState("");
   const trigger = useRef(null);
   useEffect(() => { setOpen(""); }, [active]);
@@ -59,21 +59,16 @@ export default function Header({ btnSound, active, selectedColor, onColorChange 
         <nav className="work-nav-links" aria-label="Main">
           {pageLinks}
         </nav>
-        <div className="work-header-color">
-          <Color selected={selectedColor} onChange={onColorChange} />
-        </div>
         <div className="work-utilities">
           <WeatherClock btnSound={btnSound} open={open === "weather"}
             onToggle={event => toggle(event, "weather")} />
+          <ThemeToggle mode={themeMode} onToggle={onThemeToggle} />
           <button type="button" className="work-mobile-toggle" aria-label="Navigation"
             aria-expanded={open === "mobile"} aria-controls="work-mobile"
             onClick={event => toggle(event, "mobile")}>{open === "mobile" ? <Close /> : <Menu />}</button>
         </div>
         <nav id="work-mobile" aria-label="Mobile" className="work-popover" hidden={open !== "mobile"}>
           {pageLinks}
-          <div className="work-mobile-menu-color">
-            <Color selected={selectedColor} onChange={onColorChange} />
-          </div>
         </nav>
       </div>
     </header>

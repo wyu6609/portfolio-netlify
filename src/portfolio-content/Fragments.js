@@ -147,7 +147,7 @@ export default function Fragments({ btnSound }) {
         <IconButton aria-label="Refresh fragments" onClick={() => {
           btnSound();
           setVisible(pickRandom(entries, 5));
-        }} sx={{ color: "var(--active)", border: "1px solid var(--edge)", bgcolor: "white" }}>
+        }} sx={{ color: "var(--active)", border: "1px solid var(--edge)", bgcolor: "var(--surface)" }}>
           <RefreshIcon />
         </IconButton>
       </div>

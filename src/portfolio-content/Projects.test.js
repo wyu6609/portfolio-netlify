@@ -41,7 +41,7 @@ test("Anatomy Atlas matches the 3D project card pattern", () => {
     within(project).getByRole("heading", { level: 2 }).textContent
   )).toEqual(["Pearl Garage", "Gunsmith", "Anatomy Atlas"]);
   expect(within(card).getByText("Explore interactive 3D human anatomy, separate cutaway layers, filter body systems, and replay motion studies.")).toBeInTheDocument();
-  expect(image.getAttribute("src")).toContain("/anatomy.jpeg");
+  expect(image.getAttribute("src")).toContain("/anatomy-transparent.webp");
   expect(image).toHaveAttribute("width", "960");
   expect(image).toHaveAttribute("height", "540");
   expect(live).toHaveAttribute("href", "https://wyu6609.github.io/anatomy-atlas/");

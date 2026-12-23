@@ -45,7 +45,7 @@
   width: 100%;
   min-height: 42px;
 }
-#weather-details button:hover { background: #f1f5fb; }
+#weather-details button:hover { background: var(--hover); }
 #weather-details a {
   padding: 10px 12px;
   margin-top: 6px;

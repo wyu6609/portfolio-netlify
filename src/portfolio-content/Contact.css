@@ -19,8 +19,8 @@
   font: inherit;
   font-size: 16px;
   color: var(--ink);
-  background: white;
-  border: 1px solid #cfd6e1;
+  background: var(--surface);
+  border: 1px solid var(--control-border);
   border-radius: 10px;
   resize: vertical;
 }
@@ -38,12 +38,12 @@
   min-height: 46px;
   padding: 0 20px;
   font-weight: 600;
-  color: white;
-  background-color: var(--ink);
+  color: var(--button-ink);
+  background-color: var(--button-bg);
   border-radius: 10px;
 }
 .contact-actions button:disabled { opacity: .65; cursor: wait; }
-.contact-actions button:enabled:hover { background-color: var(--active); }
+.contact-actions button:enabled:hover { background-color: var(--button-hover); }
 .contact-actions p { color: var(--muted); }
 .contact-receipt-message {
   white-space: pre-wrap;
