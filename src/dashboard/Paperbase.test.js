@@ -26,6 +26,25 @@ async function setup(url) {
   return result;
 }
 
+test("only embedded buttons and links signal a click to the simulation", async () => {
+  const postMessage = jest.spyOn(window, "postMessage").mockImplementation(() => {});
+  const standalone = await setup("/");
+  fireEvent.click(screen.getByRole("switch", { name: "Night contrast" }));
+  expect(postMessage).not.toHaveBeenCalled();
+  standalone.unmount();
+
+  jest.spyOn(window, "parent", "get").mockReturnValue({ postMessage });
+  await setup("/");
+  fireEvent.click(screen.getByRole("main"));
+  fireEvent.click(screen.getByRole("switch", { name: "Night contrast" }).firstElementChild);
+  fireEvent.click(screen.getByRole("link", { name: "View projects" }));
+  expect(postMessage.mock.calls).toEqual([
+    ["simulation:click", "https://wyu6609.github.io"],
+    ["simulation:click", "https://wyu6609.github.io"],
+  ]);
+  expect(screen.getByRole("heading", { name: /Projects/ })).toBeVisible();
+});
+
 test("a first visit uses the blue accent and the theme toggle while both profiles open correctly", async () => {
   const open = jest.spyOn(window, "open").mockImplementation(() => null);
   await setup("/");

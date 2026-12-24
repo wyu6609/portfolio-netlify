@@ -14,6 +14,13 @@ import NotFound from "../portfolio-content/Error";
 
 const btnSound = () => {};
 
+// The apartment plays its own click sound. Only signal the action, never its target.
+function notifySimulation({ target }) {
+  if (target.closest('button:enabled, a[href], [role="button"]:not([aria-disabled="true"])')) {
+    window.parent.postMessage("simulation:click", "https://wyu6609.github.io");
+  }
+}
+
 const accent = { main: "#1976d2", light: "#84baf0", dark: "#155eae" };
 
 function getTheme(mode) {
@@ -82,6 +89,7 @@ export default function Paperbase() {
       <CssBaseline />
       <WeatherProvider>
         <div className="work-page" data-theme={themeMode}
+          onClickCapture={window.parent === window ? undefined : notifySimulation}
           style={{ "--accent": accent.main, "--active": themeMode === "dark" ? accent.light : accent.dark }}>
           <a className="work-skip" href="#content">Skip to content</a>
           <Header active={page} btnSound={btnSound} themeMode={themeMode} onThemeToggle={toggleTheme} />
