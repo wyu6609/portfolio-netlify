@@ -12,7 +12,6 @@ import AI from "@mui/icons-material/AutoAwesomeOutlined";
 import Web from "@mui/icons-material/LanguageRounded";
 import Down from "@mui/icons-material/KeyboardArrowDownRounded";
 import Play from "@mui/icons-material/PlayArrowRounded";
-import Pause from "@mui/icons-material/PauseRounded";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { projects } from "./projectData";
 import "./Project.css";
@@ -32,29 +31,19 @@ function FeaturedProject({ project }) {
   const video = useRef(null);
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const [unavailable, setUnavailable] = useState(false);
-  const [playing, setPlaying] = useState(false);
-
-  function togglePreview() {
-    const clip = video.current;
-    if (clip.paused) clip.play().catch(() => setUnavailable(true));
-    else clip.pause();
+  function replayPreview() {
+    if (video.current?.ended) video.current.play().catch(() => setUnavailable(true));
   }
 
   return (
-    <article className="work-feature">
+    <article className="work-feature" onMouseEnter={replayPreview} onFocus={replayPreview}>
       {reducedMotion || unavailable ? (
         <img className="work-feature-media" src={img} alt="" />
       ) : (
-        <>
-          <video className="work-feature-media" ref={video} aria-hidden="true"
-            src={preview} poster={img} autoPlay muted playsInline loop
-            onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
-            onError={() => setUnavailable(true)} />
-          <button type="button" className="work-preview-toggle" onClick={togglePreview}
-            aria-label={playing ? "Pause apartment preview" : "Play apartment preview"}>
-            {playing ? <Pause /> : <Play />}
-          </button>
-        </>
+        <video className="work-feature-media" ref={video} aria-hidden="true"
+          src={preview} poster={img} autoPlay muted playsInline
+          onLoadedMetadata={({ currentTarget }) => { currentTarget.playbackRate = Math.max(1, currentTarget.duration / 4.8); }}
+          onError={() => setUnavailable(true)} />
       )}
       <h2>{title}</h2>
       <p>{description}</p>

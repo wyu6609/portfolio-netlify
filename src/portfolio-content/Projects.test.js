@@ -30,15 +30,16 @@ test("preserves all projects, featured destinations and independent source links
   expect(within(archived).queryByText("Live demo")).not.toBeInTheDocument();
 });
 
-test("features the apartment once, with preview controls separate from the app link", () => {
+test("features the apartment once, with a decorative preview and one launch link", () => {
   setup();
   const banner = screen.getAllByRole("article")[0];
   const link = within(banner).getByRole("link", { name: "Open Simulation View" });
   const clip = banner.querySelector("video");
   expect(clip).toHaveAttribute("poster", expect.stringContaining("apartment-preview"));
-  expect(clip).toHaveAttribute("loop");
-  fireEvent.playing(clip);
-  expect(within(banner).getByRole("button", { name: "Pause apartment preview" })).toBeVisible();
+  expect(clip).toHaveAttribute("autoplay");
+  expect(clip).not.toHaveAttribute("loop");
+  expect(clip).not.toHaveAttribute("controls");
+  expect(within(banner).queryByRole("button")).not.toBeInTheDocument();
   fireEvent.error(clip);
   expect(banner.querySelector("img")).toHaveAttribute("src", expect.stringContaining("apartment-preview"));
   expect(link).toBeVisible();
