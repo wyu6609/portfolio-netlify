@@ -106,7 +106,7 @@ export default function Projects({ btnSound }) {
   const catalog = window.self === window.top ? projects : projects.filter(project => !project.standaloneOnly);
   const results = catalog.filter(project =>
     (project.pinned || category === "All" || category === project.category) &&
-    normalize([project.title, project.description, project.category].join(" ")).includes(search)
+    normalize([project.title, project.description, project.category, project.searchTerms].join(" ")).includes(search)
   );
 
   useEffect(() => {

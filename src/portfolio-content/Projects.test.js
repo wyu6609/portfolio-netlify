@@ -43,9 +43,12 @@ test("features the apartment once, with a decorative preview and one launch link
   fireEvent.error(clip);
   expect(banner.querySelector("img")).toHaveAttribute("src", expect.stringContaining("apartment-preview"));
   expect(link).toBeVisible();
-  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "apartment" } });
-  expect(screen.getAllByRole("article")).toHaveLength(1);
-  expect(screen.getByRole("heading", { name: "Simulation View" })).toBeVisible();
+  expect(within(banner).getByText("Step inside my 3D desk setup")).toBeVisible();
+  for (const value of ["desk setup", "apartment", "Jersey City"]) {
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value } });
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+    expect(screen.getByRole("heading", { name: "Simulation View" })).toBeVisible();
+  }
 });
 
 test("project cards omit supplemental video links", () => {
