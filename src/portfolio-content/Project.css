@@ -175,7 +175,7 @@
   font-weight: 700;
   letter-spacing: -.045em;
 }
-.work-feature p { font-size: 15px; color: var(--muted); margin-top: 5px; }
+.work-feature p { font-size: 15px; color: var(--muted); margin-top: 5px; text-wrap: balance; }
 .work-feature .work-actions { margin-top: 17px; border: 0; padding: 0; }
 .work-feature .work-demo {
   background: var(--accent);
