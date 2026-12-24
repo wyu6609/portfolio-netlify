@@ -4,6 +4,7 @@ import apartmentTour from "../images/apartment-tour.mp4";
 export const projects = [
   {
     title: "Simulation View",
+    pinned: true,
     category: "3D",
     description: "Explore my 3D apartment in Jersey City.",
     img: apartmentPreview,

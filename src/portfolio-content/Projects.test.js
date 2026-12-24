@@ -86,7 +86,23 @@ test("category filters open as a menu and apply the selected category", () => {
   expect(games).toHaveAttribute("aria-pressed", "false");
   fireEvent.click(games);
   expect(screen.getByRole("button", { name: "Filter by category, current: Games" })).toHaveAttribute("aria-expanded", "false");
-  expect(screen.getAllByRole("article")).toHaveLength(2);
+  expect(screen.getAllByRole("article")).toHaveLength(3);
+  expect(screen.getByRole("heading", { name: "Violet Pocket SP" })).toBeVisible();
+  expect(screen.queryByRole("heading", { name: "Pearl Garage" })).not.toBeInTheDocument();
+});
+
+test("keeps the same Simulation banner first in every category and layout", () => {
+  setup();
+  const banner = screen.getByRole("heading", { name: "Simulation View" }).closest("article");
+  for (const layout of ["Grid view", "List view"]) {
+    fireEvent.click(screen.getByRole("button", { name: layout }));
+    for (const name of ["Games", "3D", "AI", "Web apps", "All"]) {
+      fireEvent.click(screen.getByRole("button", { name: /Filter by category, current/ }));
+      fireEvent.click(screen.getByRole("button", { name }));
+      expect(screen.getAllByRole("article")[0]).toBe(banner);
+      expect(screen.getByRole("link", { name: "Open Simulation View" })).toBeVisible();
+    }
+  }
 });
 
 test("projects page omits app links and the app filter-menu shortcut", () => {

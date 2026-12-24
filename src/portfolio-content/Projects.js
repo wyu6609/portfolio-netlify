@@ -105,7 +105,7 @@ export default function Projects({ btnSound }) {
   // The simulation's own monitor embeds this portfolio.
   const catalog = window.self === window.top ? projects : projects.filter(project => !project.standaloneOnly);
   const results = catalog.filter(project =>
-    (category === "All" || category === project.category) &&
+    (project.pinned || category === "All" || category === project.category) &&
     normalize([project.title, project.description, project.category].join(" ")).includes(search)
   );
 
