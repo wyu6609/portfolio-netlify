@@ -4,56 +4,6 @@
   padding-block: clamp(6px, 2vw, 28px) 0;
 }
 
-.bio .bio-simulation {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: flex;
-  justify-content: flex-start;
-  gap: clamp(12px, 1.65vw, 22px);
-  min-height: clamp(100px, 10.5vw, 132px);
-  margin-bottom: clamp(28px, 3vw, 44px);
-  padding: 16px clamp(20px, 3vw, 40px);
-  border-radius: 18px;
-  background: #161b35;
-  color: #e0e4fc;
-  font-size: clamp(14px, 1.2vw, 16px);
-  line-height: 1.4;
-}
-.bio-simulation img {
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 0 auto;
-  width: 64%;
-  height: 100%;
-  object-fit: cover;
-  object-position: right 25%;
-  mask-image: linear-gradient(to right, transparent, black 35%);
-}
-.bio-simulation strong {
-  display: block;
-  font-size: clamp(21px, 2.2vw, 28px);
-  font-weight: 710;
-  letter-spacing: -.04em;
-  color: #fff;
-}
-.bio-play {
-  display: grid;
-  place-items: center;
-  width: clamp(44px, 4.8vw, 58px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  color: #161b35;
-  background: #ffdb80;
-  font-size: 26px;
-}
-.bio-simulation:is(:hover, :focus-visible) .bio-play { background: #ffedbd; }
-@media (prefers-reduced-motion: no-preference) {
-  .bio-simulation img, .bio-play { transition: transform .35s ease; }
-  .bio-simulation:hover img { transform: scale(1.04); }
-  .bio-simulation:hover .bio-play { transform: scale(1.08); }
-}
-
 .bio-intro {
   display: grid;
   grid-template-columns: 1.45fr 1fr;
@@ -196,20 +146,6 @@
 }
 @media (max-width: 680px) {
   .bio { padding-top: 0; }
-  .bio .bio-simulation {
-    min-height: 88px;
-    padding-inline: clamp(12px, 4vw, 22px);
-    margin-bottom: 24px;
-    gap: 10px;
-    border-radius: 14px;
-    font-size: clamp(11px, 3.1vw, 14px);
-  }
-  .bio-simulation strong { font-size: clamp(16px, 4.6vw, 21px); }
-  .bio-play { width: clamp(32px, 9vw, 44px); font-size: 18px; }
-  .bio-simulation img {
-    width: 58%;
-    mask-image: linear-gradient(to right, transparent 21%, black 68%);
-  }
   .bio-intro { grid-template-columns: 1fr; text-align: center; }
   .bio-portrait { grid-row: 1; width: clamp(144px, 45vw, 220px); }
   .bio-copy h1 { font-size: clamp(42px, 12vw, 64px); }
@@ -221,9 +157,6 @@
   .bio-skills { grid-template-columns: 1fr; gap: 21px; padding-top: 26px; margin-top: 32px; }
   .bio-skills dt { font-size: 16px; }
   .bio-skills dd { margin-top: 4px; }
-}
-@media (max-width: 360px) {
-  .bio-simulation img { mask-image: linear-gradient(to right, transparent 33%, black 70%); }
 }
 @media (max-width: 680px) and (prefers-reduced-motion: no-preference) {
   .bio-portrait {

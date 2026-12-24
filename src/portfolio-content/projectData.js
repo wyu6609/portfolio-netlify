@@ -1,4 +1,17 @@
+import apartmentPreview from "../images/apartment-preview.jpg";
+import apartmentTour from "../images/apartment-tour.mp4";
+
 export const projects = [
+  {
+    title: "Simulation View",
+    category: "3D",
+    description: "Explore my 3D apartment in Jersey City.",
+    img: apartmentPreview,
+    preview: apartmentTour,
+    link: "https://wyu6609.github.io/simulation/",
+    git: "https://github.com/wyu6609/simulation",
+    standaloneOnly: true,
+  },
   {
     title: "Pearl Garage",
     category: "3D",

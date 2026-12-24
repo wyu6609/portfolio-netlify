@@ -71,7 +71,7 @@ test("theme preference persists through navigation while the blue accent remains
   expect(document.querySelector(".work-page").style.getPropertyValue("--accent")).toBe("#1976d2");
   const header = screen.getByRole("banner");
   fireEvent.click(screen.getByRole("link", { name: "View projects" }));
-  expect(screen.getAllByRole("article")).toHaveLength(18);
+  expect(screen.getAllByRole("article")).toHaveLength(19);
   expect(screen.getByRole("main")).toHaveFocus();
   expect(screen.getByRole("banner")).toBe(header);
   expect(global.fetch).toHaveBeenCalledTimes(1);
@@ -90,7 +90,7 @@ test("theme preference persists through navigation while the blue accent remains
 
 test("direct project links and keyboard menus restore focus and close on outside interaction", async () => {
   await setup("/projects/");
-  expect(screen.getAllByRole("article")).toHaveLength(18);
+  expect(screen.getAllByRole("article")).toHaveLength(19);
   expect(screen.queryByRole("button", { name: "Apps" })).not.toBeInTheDocument();
   expect(screen.queryByRole("region", { name: "Web apps" })).not.toBeInTheDocument();
   const weather = screen.getByRole("button", { name: /Weather, New York/ });

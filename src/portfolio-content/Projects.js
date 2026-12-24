@@ -11,6 +11,9 @@ import Game from "@mui/icons-material/SportsEsportsOutlined";
 import AI from "@mui/icons-material/AutoAwesomeOutlined";
 import Web from "@mui/icons-material/LanguageRounded";
 import Down from "@mui/icons-material/KeyboardArrowDownRounded";
+import Play from "@mui/icons-material/PlayArrowRounded";
+import Pause from "@mui/icons-material/PauseRounded";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import { projects } from "./projectData";
 import "./Project.css";
 
@@ -24,7 +27,51 @@ const categories = [
   ["Web", "Web apps", Web],
 ];
 
+function FeaturedProject({ project }) {
+  const { title, description, img, preview, link, git } = project;
+  const video = useRef(null);
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const [unavailable, setUnavailable] = useState(false);
+  const [playing, setPlaying] = useState(false);
+
+  function togglePreview() {
+    const clip = video.current;
+    if (clip.paused) clip.play().catch(() => setUnavailable(true));
+    else clip.pause();
+  }
+
+  return (
+    <article className="work-feature">
+      {reducedMotion || unavailable ? (
+        <img className="work-feature-media" src={img} alt="" />
+      ) : (
+        <>
+          <video className="work-feature-media" ref={video} aria-hidden="true"
+            src={preview} poster={img} autoPlay muted playsInline loop
+            onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
+            onError={() => setUnavailable(true)} />
+          <button type="button" className="work-preview-toggle" onClick={togglePreview}
+            aria-label={playing ? "Pause apartment preview" : "Play apartment preview"}>
+            {playing ? <Pause /> : <Play />}
+          </button>
+        </>
+      )}
+      <h2>{title}</h2>
+      <p>{description}</p>
+      <div className="work-actions">
+        <a className="work-demo" href={link} aria-label={"Open " + title}>
+          <Play /> Launch
+        </a>
+        <a className="work-source" {...external} href={git} aria-label={title + " on GitHub"}>
+          <GitHub /> GitHub
+        </a>
+      </div>
+    </article>
+  );
+}
+
 function Project({ project, priority }) {
+  if (project.preview) return <FeaturedProject project={project} />;
   const { title, link, git, offline, img, alt, description } = project;
   return (
     <article className="work-tile">
@@ -66,7 +113,9 @@ export default function Projects({ btnSound }) {
   const filterTrigger = useRef(null);
   const selectedCategory = categories.find(([id]) => id === category)?.[1] || "All";
   const search = normalize(query.trim());
-  const results = projects.filter(project =>
+  // The simulation's own monitor embeds this portfolio.
+  const catalog = window.self === window.top ? projects : projects.filter(project => !project.standaloneOnly);
+  const results = catalog.filter(project =>
     (category === "All" || category === project.category) &&
     normalize([project.title, project.description, project.category].join(" ")).includes(search)
   );
@@ -119,7 +168,7 @@ export default function Projects({ btnSound }) {
                   onClick={() => { btnSound(); setCategory(id); setFilterOpen(false); }}>
                   {Icon && <Icon />}
                   <span>{label}</span>
-                  {id === "All" && <span className="work-filter-count">{projects.length}</span>}
+                  {id === "All" && <span className="work-filter-count">{catalog.length}</span>}
                 </button>
               ))}
             </div>

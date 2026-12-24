@@ -15,8 +15,8 @@ function setup() {
 test("preserves all projects, featured destinations and independent source links", () => {
   setup();
   const cards = screen.getAllByRole("article");
-  expect(cards).toHaveLength(18);
-  [["Gunsmith", "gunsmith"], ["Pearl Garage", "pearl-garage"]].forEach(([title, slug]) => {
+  expect(cards).toHaveLength(19);
+  [["Simulation View", "simulation"], ["Gunsmith", "gunsmith"], ["Pearl Garage", "pearl-garage"]].forEach(([title, slug]) => {
     const card = screen.getByRole("heading", { name: title }).closest("article");
     const [live, source] = within(card).getAllByRole("link");
     expect(live).toHaveAttribute("href", "https://wyu6609.github.io/" + slug + "/");
@@ -24,10 +24,27 @@ test("preserves all projects, featured destinations and independent source links
   });
   expect(screen.getAllByText("Demo offline")).toHaveLength(4);
   expect(screen.getAllByText("Live demo")).toHaveLength(14);
-  expect(screen.getAllByText("GitHub")).toHaveLength(18);
+  expect(screen.getAllByText("GitHub")).toHaveLength(19);
   const archived = screen.getByRole("heading", { name: "Dream." }).closest("article");
   expect(within(archived).getByText("GitHub")).toHaveAttribute("href", "https://github.com/wyu6609/Dream.");
   expect(within(archived).queryByText("Live demo")).not.toBeInTheDocument();
+});
+
+test("features the apartment once, with preview controls separate from the app link", () => {
+  setup();
+  const banner = screen.getAllByRole("article")[0];
+  const link = within(banner).getByRole("link", { name: "Open Simulation View" });
+  const clip = banner.querySelector("video");
+  expect(clip).toHaveAttribute("poster", expect.stringContaining("apartment-preview"));
+  expect(clip).toHaveAttribute("loop");
+  fireEvent.playing(clip);
+  expect(within(banner).getByRole("button", { name: "Pause apartment preview" })).toBeVisible();
+  fireEvent.error(clip);
+  expect(banner.querySelector("img")).toHaveAttribute("src", expect.stringContaining("apartment-preview"));
+  expect(link).toBeVisible();
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "apartment" } });
+  expect(screen.getAllByRole("article")).toHaveLength(1);
+  expect(screen.getByRole("heading", { name: "Simulation View" })).toBeVisible();
 });
 
 test("project cards omit supplemental video links", () => {
@@ -43,9 +60,9 @@ test("Anatomy Atlas matches the 3D project card pattern", () => {
   const [live, source] = within(card).getAllByRole("link");
   const image = within(card).getByRole("img", { name: /Anatomy Atlas/ });
 
-  expect(screen.getAllByRole("article").slice(0, 3).map(project =>
+  expect(screen.getAllByRole("article").slice(0, 4).map(project =>
     within(project).getByRole("heading", { level: 2 }).textContent
-  )).toEqual(["Pearl Garage", "Gunsmith", "Anatomy Atlas"]);
+  )).toEqual(["Simulation View", "Pearl Garage", "Gunsmith", "Anatomy Atlas"]);
   expect(within(card).getByText("Explore interactive 3D human anatomy, separate cutaway layers, filter body systems, and replay motion studies.")).toBeInTheDocument();
   expect(image.getAttribute("src")).toContain("/anatomy-transparent.webp");
   expect(image).toHaveAttribute("width", "960");
@@ -78,7 +95,7 @@ test("projects page omits app links and the app filter-menu shortcut", () => {
   expect(screen.queryByRole("region", { name: "Web apps" })).not.toBeInTheDocument();
   expect(screen.queryByRole("heading", { name: "2048" })).not.toBeInTheDocument();
   expect(screen.queryByRole("heading", { name: "Todo" })).not.toBeInTheDocument();
-  expect(screen.getAllByRole("article")).toHaveLength(18);
+  expect(screen.getAllByRole("article")).toHaveLength(19);
 });
 
 test("project card CTA links do not play button sounds", () => {
@@ -102,7 +119,8 @@ test("search, categories and layout work together and the empty state resets the
   };
   const input = screen.getByRole("searchbox");
   chooseCategory("3D");
-  expect(screen.getAllByRole("article")).toHaveLength(3);
+  expect(screen.getAllByRole("article")).toHaveLength(4);
+  expect(screen.getByRole("heading", { name: "Simulation View" })).toBeVisible();
   fireEvent.change(input, { target: { value: "Rav4" } });
   click("List view");
   expect(screen.getByRole("button", { name: "List view" })).toHaveAttribute("aria-pressed", "true");
@@ -113,7 +131,7 @@ test("search, categories and layout work together and the empty state resets the
   click("Show all projects");
   expect(input).toHaveFocus();
   expect(input).toHaveValue("");
-  expect(screen.getAllByRole("article")).toHaveLength(18);
+  expect(screen.getAllByRole("article")).toHaveLength(19);
   fireEvent.change(input, { target: { value: "pokedex" } });
   expect(screen.getAllByRole("article")).toHaveLength(2);
 });

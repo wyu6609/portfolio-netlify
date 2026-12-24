@@ -1,13 +1,11 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import ArrowForward from "@mui/icons-material/ArrowForwardRounded";
-import PlayArrow from "@mui/icons-material/PlayArrowRounded";
 import Server from "@mui/icons-material/DnsOutlined";
 import Code from "@mui/icons-material/CodeRounded";
 import Cloud from "@mui/icons-material/CloudQueueRounded";
 import ProfileLinks from "../../dashboard/ProfileLinks";
 import portrait from "../../images/avatar-will.webp";
-import apartmentPreview from "../../images/apartment-preview.jpg";
 import "./Bio.css";
 
 const skills = [
@@ -81,20 +79,6 @@ export default function Bio({ btnSound }) {
 
   return (
     <div className="bio">
-      {/* The apartment also displays this page on its in-world monitor. */}
-      {window.self === window.top && (
-        <a
-          className="bio-simulation"
-          href="https://wyu6609.github.io/simulation/"
-        >
-          <img src={apartmentPreview} alt="" width="1540" height="426" />
-          <span className="bio-play"><PlayArrow /></span>
-          <span>
-            <strong>Simulation View</strong>
-            Explore my 3D apartment
-          </span>
-        </a>
-      )}
       <section className="bio-intro" aria-labelledby="bio-name">
         <div className="bio-copy">
           <p className="bio-role">Building out of curiosity.</p>
