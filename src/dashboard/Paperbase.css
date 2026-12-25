@@ -186,9 +186,11 @@
 .work-foot [aria-current], .work-foot a:hover, .work-page .work-return { color: var(--active); }
 .work-page .work-return { margin-top: 32px; }
 html { scroll-padding-top: 88px; }
+html.work-embedded, html.work-embedded body { overscroll-behavior-y: none; }
 .work-main:focus { outline: none; }
-.work-page .work-skip { position: fixed; top: 8px; left: 8px; transform: translateY(-150%); z-index: 10; padding: 12px 16px; background: var(--surface); }
-.work-skip:focus-visible { transform: none; }
+/* Clip in place so pulling past the top cannot reveal an offscreen link. */
+.work-page .work-skip { position: fixed; top: 8px; left: 8px; z-index: 10; padding: 12px 16px; background: var(--surface); }
+.work-skip:not(:focus-visible) { clip-path: inset(50%); pointer-events: none; }
 .app-content { min-width: 0; }
 .work-app-return {
   display: inline-flex;
