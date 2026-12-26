@@ -19,13 +19,17 @@ const simulationOrigin = document.referrer.startsWith("http://127.0.0.1:4187/")
   : "https://wyu6609.github.io";
 
 // Keyboard events cannot bubble from this frame into the apartment.
-// Let the portfolio's menus and dialogs consume their own Escape first.
-function notifyEscape(event) {
-  if (event.key !== "Escape" || event.repeat || event.isComposing ||
+// Keep normal typing, menu shortcuts and handled keystrokes in the portfolio.
+function notifyShortcut(event) {
+  const zoom = event.code === "KeyZ";
+  if (!zoom && event.key !== "Escape") return;
+  if (zoom && (event.target?.isContentEditable ||
+      event.target?.closest?.('input, textarea, select, [role="textbox"], [role="searchbox"]'))) return;
+  if (event.repeat || event.isComposing ||
       event.altKey || event.ctrlKey || event.metaKey || document.fullscreenElement ||
       document.querySelector('[aria-expanded="true"][aria-controls], dialog[open], [aria-modal="true"]')) return;
   requestAnimationFrame(() => {
-    if (!event.defaultPrevented) window.parent.postMessage("simulation:escape", simulationOrigin);
+    if (!event.defaultPrevented) window.parent.postMessage(zoom ? "simulation:zoom" : "simulation:escape", simulationOrigin);
   });
 }
 
@@ -91,8 +95,8 @@ export default function Paperbase() {
 
   useEffect(() => {
     if (window.parent === window) return;
-    window.addEventListener("keydown", notifyEscape, true);
-    return () => window.removeEventListener("keydown", notifyEscape, true);
+    window.addEventListener("keydown", notifyShortcut, true);
+    return () => window.removeEventListener("keydown", notifyShortcut, true);
   }, []);
 
   function toggleTheme() {

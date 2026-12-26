@@ -48,6 +48,27 @@ test("only an embedded, unhandled Escape requests a simulation exit", async () =
   expect(postMessage).toHaveBeenCalledTimes(1);
 });
 
+test("embedded Z toggles the reader without intercepting typing, repeat, menus or undo", async () => {
+  const postMessage = jest.fn();
+  jest.spyOn(window, "requestAnimationFrame").mockImplementation(fn => { fn(); return 1; });
+  jest.spyOn(window, "parent", "get").mockReturnValue({ postMessage });
+  const { container } = await setup("/");
+  const field = document.createElement("input");
+  container.appendChild(field);
+  const z = { key: "z", code: "KeyZ" };
+  fireEvent.keyDown(field, z);
+  fireEvent.keyDown(window, { ...z, repeat: true });
+  fireEvent.keyDown(window, { ...z, ctrlKey: true });
+  fireEvent.keyDown(window, { ...z, metaKey: true });
+  expect(postMessage).not.toHaveBeenCalled();
+  fireEvent.keyDown(window, z);
+  expect(postMessage.mock.calls).toEqual([["simulation:zoom", "https://wyu6609.github.io"]]);
+  fireEvent.click(screen.getByRole("button", { name: "Navigation" }));
+  postMessage.mockClear();
+  fireEvent.keyDown(window, z);
+  expect(postMessage).not.toHaveBeenCalled();
+});
+
 test("only embedded buttons and links signal a click to the simulation", async () => {
   const postMessage = jest.spyOn(window, "postMessage").mockImplementation(() => {});
   const standalone = await setup("/");
