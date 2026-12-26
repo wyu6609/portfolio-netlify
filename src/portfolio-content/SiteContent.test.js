@@ -76,3 +76,37 @@ test("contact keeps unsent messages and plays confirmation only after a successf
   expect(address).toHaveValue("");
   expect(play).toHaveBeenCalledTimes(1);
 });
+
+test.each(["https://wyu6609.github.io", "http://127.0.0.1:4187"])(
+  "an embedded player pauses in place only for the enclosing simulation (%s)",
+  origin => {
+    const host = {};
+    jest.spyOn(window, "parent", "get").mockReturnValue(host);
+    const { unmount } = render(<Blog btnSound={jest.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Play Upgrade" }));
+    const frame = screen.getByTitle("Upgrade");
+    const url = new URL(frame.src);
+    expect(url.searchParams.get("enablejsapi")).toBe("1");
+    expect(url.searchParams.get("origin")).toBe(window.location.origin);
+    const post = jest.spyOn(frame.contentWindow, "postMessage").mockImplementation(() => {});
+    const stand = (source = host, from = origin, data = "simulation:stand") =>
+      window.dispatchEvent(new MessageEvent("message", { source, origin: from, data }));
+    stand({}, origin);
+    stand(host, "https://example.org");
+    stand(host, origin, "other");
+    expect(post).not.toHaveBeenCalled();
+    stand();
+    expect(post).toHaveBeenCalledTimes(1);
+    fireEvent.load(frame);
+    expect(post).toHaveBeenCalledTimes(2);
+    for (const [message, target] of post.mock.calls) {
+      expect(target).toBe("https://www.youtube-nocookie.com");
+      expect(JSON.parse(message)).toEqual({ event: "command", func: "pauseVideo", args: [] });
+    }
+    expect(screen.getByTitle("Upgrade")).toBe(frame);
+    expect(frame.src).toBe(url.href);
+    unmount();
+    stand();
+    expect(post).toHaveBeenCalledTimes(2);
+  }
+);

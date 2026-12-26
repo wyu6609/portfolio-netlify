@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ArrowOut from "@mui/icons-material/ArrowOutwardRounded";
 import Play from "@mui/icons-material/PlayArrowRounded";
 import "./Blog.css";
@@ -12,6 +12,44 @@ const posts = [
 ];
 const dateFormat = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", day: "numeric" });
 
+const videoOrigin = "https://www.youtube-nocookie.com";
+const simulationOrigins = new Set(["https://wyu6609.github.io", "http://127.0.0.1:4187"]);
+const pauseCommand = JSON.stringify({ event: "command", func: "pauseVideo", args: [] });
+
+function BlogPlayer({ id, title }) {
+  const frame = useRef(null);
+  const pauseOnLoad = useRef(false);
+  const embedded = window.parent !== window;
+  const api = embedded ? "&enablejsapi=1&origin=" + encodeURIComponent(window.location.origin) : "";
+
+  useEffect(() => {
+    if (!embedded) return;
+    function onStand({ source, origin, data }) {
+      if (data !== "simulation:stand" || source !== window.parent || !simulationOrigins.has(origin)) return;
+      // Keep the iframe and playback position. A quick exit may precede player load.
+      pauseOnLoad.current = true;
+      frame.current?.contentWindow?.postMessage(pauseCommand, videoOrigin);
+    }
+    window.addEventListener("message", onStand);
+    return () => window.removeEventListener("message", onStand);
+  }, [embedded]);
+
+  return (
+    <iframe
+      ref={frame}
+      className="blog-video"
+      src={videoOrigin + "/embed/" + id + "?rel=0&autoplay=1&playsinline=1" + api}
+      onLoad={() => {
+        if (pauseOnLoad.current) frame.current?.contentWindow?.postMessage(pauseCommand, videoOrigin);
+        pauseOnLoad.current = false;
+      }}
+      title={title}
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      allowFullScreen
+    />
+  );
+}
+
 export default function Blog({ btnSound }) {
   const [playing, setPlaying] = useState(null);
   return (
@@ -23,13 +61,7 @@ export default function Blog({ btnSound }) {
         {posts.map(({ title, date, id }, index) => (
           <article className="blog-post" key={id}>
             {playing === id ? (
-              <iframe
-                className="blog-video"
-                src={"https://www.youtube-nocookie.com/embed/" + id + "?rel=0&autoplay=1&playsinline=1"}
-                title={title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-              />
+              <BlogPlayer id={id} title={title} />
             ) : (
               <button className="blog-video" type="button" aria-label={"Play " + title}
                 onClick={() => { setPlaying(id); btnSound(); }}>
