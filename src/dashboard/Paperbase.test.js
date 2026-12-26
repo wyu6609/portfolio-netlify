@@ -26,6 +26,28 @@ async function setup(url) {
   return result;
 }
 
+test("only an embedded, unhandled Escape requests a simulation exit", async () => {
+  const postMessage = jest.fn();
+  const frame = jest.spyOn(window, "requestAnimationFrame").mockImplementation(fn => { fn(); return 1; });
+  const standalone = await setup("/");
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(frame).not.toHaveBeenCalled();
+  standalone.unmount();
+  jest.spyOn(window, "parent", "get").mockReturnValue({ postMessage });
+  const embedded = await setup("/");
+  fireEvent.click(screen.getByRole("button", { name: "Navigation" }));
+  postMessage.mockClear();
+  fireEvent.keyDown(document, { key: "Escape" });
+  fireEvent.keyDown(document, { key: "Escape", repeat: true });
+  fireEvent.keyDown(document, { key: "Enter" });
+  expect(postMessage).not.toHaveBeenCalled();
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(postMessage.mock.calls).toEqual([["simulation:escape", "https://wyu6609.github.io"]]);
+  embedded.unmount();
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(postMessage).toHaveBeenCalledTimes(1);
+});
+
 test("only embedded buttons and links signal a click to the simulation", async () => {
   const postMessage = jest.spyOn(window, "postMessage").mockImplementation(() => {});
   const standalone = await setup("/");

@@ -14,10 +14,25 @@ import NotFound from "../portfolio-content/Error";
 
 const btnSound = () => {};
 
+const simulationOrigin = document.referrer.startsWith("http://127.0.0.1:4187/")
+  ? "http://127.0.0.1:4187"
+  : "https://wyu6609.github.io";
+
+// Keyboard events cannot bubble from this frame into the apartment.
+// Let the portfolio's menus and dialogs consume their own Escape first.
+function notifyEscape(event) {
+  if (event.key !== "Escape" || event.repeat || event.isComposing ||
+      event.altKey || event.ctrlKey || event.metaKey || document.fullscreenElement ||
+      document.querySelector('[aria-expanded="true"][aria-controls], dialog[open], [aria-modal="true"]')) return;
+  requestAnimationFrame(() => {
+    if (!event.defaultPrevented) window.parent.postMessage("simulation:escape", simulationOrigin);
+  });
+}
+
 // The apartment plays its own click sound. Only signal the action, never its target.
 function notifySimulation({ target }) {
   if (target.closest('button:enabled, a[href], [role="button"]:not([aria-disabled="true"])')) {
-    window.parent.postMessage("simulation:click", "https://wyu6609.github.io");
+    window.parent.postMessage("simulation:click", simulationOrigin);
   }
 }
 
@@ -73,6 +88,12 @@ export default function Paperbase() {
   useEffect(() => {
     document.documentElement.style.colorScheme = themeMode;
   }, [themeMode]);
+
+  useEffect(() => {
+    if (window.parent === window) return;
+    window.addEventListener("keydown", notifyEscape, true);
+    return () => window.removeEventListener("keydown", notifyEscape, true);
+  }, []);
 
   function toggleTheme() {
     const next = themeMode === "dark" ? "light" : "dark";
