@@ -16,7 +16,7 @@ test("preserves all projects, featured destinations and independent source links
   setup();
   const cards = screen.getAllByRole("article");
   expect(cards).toHaveLength(19);
-  [["Simulation View", "simulation"], ["Gunsmith", "gunsmith"], ["Pearl Garage", "pearl-garage"]].forEach(([title, slug]) => {
+  [["Simulation View", "simulation"], ["Gunsmith", "gunsmith"], ["AutoSchema3D", "AutoSchema3D"]].forEach(([title, slug]) => {
     const card = screen.getByRole("heading", { name: title }).closest("article");
     const [live, source] = within(card).getAllByRole("link");
     expect(live).toHaveAttribute("href", "https://wyu6609.github.io/" + slug + "/");
@@ -58,6 +58,18 @@ test("project cards omit supplemental video links", () => {
   });
 });
 
+test("the AutoSchema3D card uses the new preview and is discoverable by both vehicles", () => {
+  setup();
+  const input = screen.getByRole("searchbox");
+  for (const value of ["RAV4", "Juniper", "exploded view"]) {
+    fireEvent.change(input, { target: { value } });
+    const card = screen.getByRole("heading", { name: "AutoSchema3D" }).closest("article");
+    expect(within(card).getByAltText(/AutoSchema3D on a MacBook/)).toHaveAttribute(
+      "src", expect.stringContaining("/autoschema3d-laptop-transparent.webp")
+    );
+  }
+});
+
 test("Anatomy Atlas matches the 3D project card pattern", () => {
   setup();
   const card = screen.getByRole("heading", { name: "Anatomy Atlas" }).closest("article");
@@ -66,7 +78,7 @@ test("Anatomy Atlas matches the 3D project card pattern", () => {
 
   expect(screen.getAllByRole("article").slice(0, 4).map(project =>
     within(project).getByRole("heading", { level: 2 }).textContent
-  )).toEqual(["Simulation View", "Pearl Garage", "Gunsmith", "Anatomy Atlas"]);
+  )).toEqual(["Simulation View", "AutoSchema3D", "Gunsmith", "Anatomy Atlas"]);
   expect(within(card).getByText("Explore interactive 3D human anatomy, separate cutaway layers, filter body systems, and replay motion studies.")).toBeInTheDocument();
   expect(image.getAttribute("src")).toContain("/anatomy-transparent.webp");
   expect(image).toHaveAttribute("width", "960");
@@ -91,7 +103,7 @@ test("category filters open as a menu and apply the selected category", () => {
   expect(screen.getByRole("button", { name: "Filter by category, current: Games" })).toHaveAttribute("aria-expanded", "false");
   expect(screen.getAllByRole("article")).toHaveLength(3);
   expect(screen.getByRole("heading", { name: "Violet Pocket SP" })).toBeVisible();
-  expect(screen.queryByRole("heading", { name: "Pearl Garage" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("heading", { name: "AutoSchema3D" })).not.toBeInTheDocument();
 });
 
 test("keeps the same Simulation banner first in every category and layout", () => {
@@ -145,7 +157,7 @@ test("search, categories and layout work together and the empty state resets the
   click("List view");
   expect(screen.getByRole("button", { name: "List view" })).toHaveAttribute("aria-pressed", "true");
   expect(screen.getAllByRole("article")).toHaveLength(1);
-  expect(screen.getByRole("heading", { name: "Pearl Garage" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "AutoSchema3D" })).toBeInTheDocument();
   chooseCategory("Games");
   expect(screen.getByText("No matching projects")).toBeInTheDocument();
   click("Show all projects");
